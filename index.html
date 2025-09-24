@@ -1,0 +1,3226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>사암침 정격/승격 자동차게임</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Noto Sans KR', Arial, sans-serif;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        #info {
+            position: absolute;
+            top: 10px;
+            width: 100%;
+            text-align: center;
+            color: white;
+            font-size: 24px;
+            text-shadow: 1px 1px 2px black;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        #gameOver {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: red;
+            font-size: 48px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px black;
+            z-index: 200;
+            display: none;
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 20px 40px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        #restartBtn {
+            font-size: 24px;
+            padding: 10px 20px;
+            background-color: #ff4a4a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        #restartBtn:hover {
+            background-color: #ff7a7a;
+        }
+
+        #resultCard {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 10px;
+            z-index: 250;
+            display: none;
+            font-family: 'Noto Sans KR', sans-serif;
+            font-weight: bold;
+            text-align: left;
+            width: 80%;
+            max-width: 600px;
+        }
+
+        #resultCard h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 28px;
+            color: #ff4a4a;
+        }
+
+        #resultCard ul {
+            list-style-type: none;
+            padding: 0;
+            margin-bottom: 25px;
+        }
+
+        #resultCard li {
+            margin-bottom: 15px;
+            font-size: 18px;
+            line-height: 1.5;
+        }
+
+        #startScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 300;
+        }
+
+        #startScreen h1 {
+            font-size: 36px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px black;
+        }
+
+        #startBtn {
+            font-size: 24px;
+            padding: 10px 20px;
+            background-color: #ff4a4a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #startBtn:hover {
+            background-color: #ff7a7a;
+        }
+
+        #startBtn:disabled {
+    background-color: #999999;
+    cursor: not-allowed;
+}
+
+        #instructions {
+            max-width: 800px;
+            margin: 20px;
+            font-size: 18px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+#gameInfo {
+    position: absolute;
+    top: 50px;
+    width: auto; /* 100%에서 auto로 변경 */
+    left: 50%;
+    transform: translateX(-50%); /* 중앙 정렬을 위해 추가 */
+    text-align: center;
+    color: white;
+    font-size: 28px;
+    font-weight: bold;
+    text-shadow: 2px 2px 4px black;
+    z-index: 100;
+    pointer-events: none;
+    background-color: rgba(0, 0, 0, 0.3);
+    padding: 5px 15px; /* 좌우 패딩 증가 */
+    border-radius: 15px; /* 둥근 모서리 추가 */
+    display: inline-block; /* 내용에 맞게 크기 조정 */
+}
+
+#speedometer {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    z-index: 100;
+    pointer-events: none;
+    width: 150px;
+    height: 150px;
+}
+
+#speedGauge {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    border-radius: 50%;
+    box-shadow: 0 0 10px 0px #4d5aff, inset 0 0 10px rgba(77, 90, 255, 0.7);
+    border: 2px solid #4d5aff; 
+    overflow: hidden;
+}
+
+.gauge-scale {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+}
+
+#speedNeedle {
+    position: absolute;
+    bottom: 50%;
+    left: 50%;
+    transform-origin: 50% 100%;
+    width: 4px;
+    height: 60px;
+    background: linear-gradient(to top, #00a2ff 0%, #00ffea 100%);
+    transform: translateX(-50%) rotate(0deg);
+    box-shadow: 0 0 10px #00a2ff;
+    border-radius: 2px;
+    z-index: 10;
+}
+
+#speedValue {
+    position: absolute;
+    bottom: 30%;
+    width: 100%;
+    text-align: center;
+    font-size: 32px;
+    font-weight: bold;
+    color: white;
+    text-shadow: 0 0 5px #00a2ff;
+}
+
+#speedUnit {
+    position: absolute;
+    bottom: 20%;
+    width: 100%;
+    text-align: center;
+    font-size: 18px;
+    color: #00a2ff;
+}
+
+#randomToggle {
+    margin: 20px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 16.2px;
+}
+
+.toggle-switch {
+    position: relative;
+    width: 48px;
+    height: 24px;
+    background-color: #ccc;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.toggle-switch.active {
+    background-color: #4CAF50;
+}
+
+.toggle-slider {
+    position: absolute;
+    top: 2.4px;
+    left: 2.4px;
+    width: 19.2px;
+    height: 19.2px;
+    background-color: white;
+    border-radius: 50%;
+    transition: transform 0.3s;
+    box-shadow: 0 1.6px 3.2px rgba(0,0,0,0.2);
+}
+
+.toggle-switch.active .toggle-slider {
+    transform: translateX(24px);
+}
+
+/* 음악 컨트롤 추가 */
+#soundControl {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#soundToggle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+#soundToggle:hover {
+    background-color: rgba(255, 255, 255, 0.9);
+}
+
+#soundIcon {
+    width: 24px;
+    height: 24px;
+}
+
+        #yellowCards {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            display: flex;
+            gap: 5px;
+        }
+
+        .card {
+            width: 30px;
+            height: 40px;
+            background-color: yellow;
+            border-radius: 3px;
+            opacity: 0.3;
+            box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .card.active {
+            opacity: 1;
+        }
+
+@media (max-width: 768px) {
+    #speedometer {
+        width: 120px;
+        height: 120px;
+    }
+    
+    #speedNeedle {
+        height: 48px;
+    }
+    
+ #speedValue {
+        font-size: 26px;
+    }
+    
+    #speedUnit {
+        font-size: 13px;
+    }
+}
+            #gameOver {
+                width: 80%;
+                font-size: 32px;
+                padding: 15px 30px;
+            }
+
+            #instructions {
+                font-size: 16px;
+                margin: 15px;
+            }
+#soundToggle {
+    width: 36px;
+    height: 36px;
+}
+
+#soundIcon {
+    width: 20px;
+    height: 20px;
+}
+
+            #startScreen h1 {
+                font-size: 30px;
+                margin-bottom: 15px;
+            }
+
+            #startBtn,
+            #restartBtn {
+                font-size: 20px;
+                padding: 8px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+<audio id="bgMusic" loop>
+    <source src="https://cdn.freesound.org/previews/350/350976_1004421-lq.mp3" type="audio/mpeg">
+</audio>
+<div id="gameInfo" style="display: none;">
+    <span id="currentMeridian">없음</span>
+</div>
+<div id="speedometer">
+    <div id="speedGauge">
+        <div class="gauge-scale"></div>
+        <div id="speedNeedle"></div>
+        <div id="speedValue">0</div>
+        <div id="speedUnit">km/h</div>
+    </div>
+</div>
+    <div id="yellowCards">
+        <div class="card" id="card1"></div>
+        <div class="card" id="card2"></div>
+    </div>
+<div id="soundControl">
+    <div id="soundToggle">
+        <svg id="soundIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path class="sound-wave" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path class="sound-wave" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+    </div>
+</div>
+    <div id="gameOver">GAME OVER</div>
+    <div id="resultCard">
+        <h2>게임 결과</h2>
+        <ul id="resultList"></ul>
+        <button id="restartBtn">다시하기</button>
+    </div>
+    <div id="startScreen">
+        <h1>사암침 정격/승격 자동차게임</h1>
+        <div id="instructions">
+            <p>차선변경: 좌우 방향키(모바일: 화면 좌우 터치)</p>
+            <p>1. 정격과 승격 이정표 중에서 아무거나 통과하세요.</p>
+            <p>2. 선택한 정격/승격에 알맞은 경혈의 이정표를 補, 瀉 순서대로 통과하세요. </p>
+            <p>3. 한 경맥의 이정표를 다 지날 때마다 속도가 빨라집니다. </p>
+            <p>4. 잘못된 이정표를 통과하면 옐로카드가 주어지고 처음 속도로 돌아갑니다.</p>
+            <p>5. 옐로카드가 2개 쌓이면 게임 오버
+            <p>6. 모든 경맥의 이정표를 통과하면 게임 클리어</p>
+            <p>7. 정격과 승격을 골고루 선택하면 속도 아이템(5초 가속)이 생성됩니다.
+        </div>
+            <div id="randomToggle">
+        <span>경맥 순서 랜덤:</span>
+        <div class="toggle-switch" id="toggleSwitch">
+            <div class="toggle-slider"></div>
+        </div>
+        <span id="toggleLabel">OFF</span>
+    </div>
+    <button id="startBtn">게임 시작</button>
+</div>
+<!-- 사운드 요소 추가 -->
+<audio id="carLaneChangeSound" preload="auto">
+    <source src="https://cdn.freesound.org/previews/396/396745_7451152-lq.mp3" type="audio/mpeg">
+</audio>
+<audio id="signpostPassSound" preload="auto">
+    <source src="https://cdn.freesound.org/previews/341/341695_5858296-lq.mp3" type="audio/mpeg">
+</audio>
+<audio id="correctChoiceSound" preload="auto">
+    <source src="https://cdn.freesound.org/previews/320/320654_5260872-lq.mp3" type="audio/mpeg">
+</audio>
+<audio id="wrongChoiceSound" preload="auto">
+    <source src="https://cdn.freesound.org/previews/417/417527_2849556-lq.mp3?v=1" type="audio/mpeg">
+</audio>
+<audio id="gameOverSound" preload="auto">
+    <source src="https://cdn.freesound.org/previews/131/131657_2398403-lq.mp3" type="audio/mpeg">
+</audio>
+<audio id="gameWinSound" preload="auto">
+    <source src="https://cdn.freesound.org/previews/320/320655_5260872-lq.mp3" type="audio/mpeg">
+</audio>
+
+    <script type="importmap">
+        {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
+        import { FontLoader } from 'three/addons/loaders/FontLoader.js';
+        
+        // 사암침 정격/승격 데이터
+        const saamData = {
+            '폐경': {
+                '정격': {
+                    '보': ['태백', '태연'],
+                    '사': ['소부', '어제']
+                },
+                '승격': {
+                    '보': ['소부', '어제'],
+                    '사': ['음곡', '척택']
+                }
+            },
+            '대장경': {
+                '정격': {
+                    '보': ['족삼리', '곡지'],
+                    '사': ['양곡', '양계']
+                },
+                '승격': {
+                    '보': ['양곡', '양계'],
+                    '사': ['통곡', '이간']
+                }
+            },
+            '위경': {
+                '정격': {
+                    '보': ['양곡', '해계'],
+                    '사': ['임읍', '함곡']
+                },
+                '승격': {
+                    '보': ['임읍', '함곡'],
+                    '사': ['상양', '여태']
+                }
+            },
+            '비경': {
+                '정격': {
+                    '보': ['소부', '대도'],
+                    '사': ['대돈', '은백']
+                },
+                '승격': {
+                    '보': ['대돈', '은백'],
+                    '사': ['경거', '상구']
+                }
+            },
+            '심경': {
+                '정격': {
+                    '보': ['대돈', '소충'],
+                    '사': ['음곡', '소해']
+                },
+                '승격': {
+                    '보': ['음곡', '소해'],
+                    '사': ['태백', '신문']
+                }
+            },
+            '소장경': {
+                '정격': {
+                    '보': ['임읍', '후계'],
+                    '사': ['통곡', '전곡']
+                },
+                '승격': {
+                    '보': ['통곡', '전곡'],
+                    '사': ['족삼리', '소해']
+                }
+            },
+            '방광경': {
+                '정격': {
+                    '보': ['상양', '지음'],
+                    '사': ['족삼리', '위중']
+                },
+                '승격': {
+                    '보': ['족삼리', '위중'],
+                    '사': ['임읍', '속골']
+                }
+            },
+            '신경': {
+                '정격': {
+                    '보': ['경거', '부류'],
+                    '사': ['태백', '태계']
+                },
+                '승격': {
+                    '보': ['태백', '태계'],
+                    '사': ['대돈', '용천']
+                }
+            },
+            '심포경': {
+                '정격': {
+                    '보': ['대돈', '중충'],
+                    '사': ['음곡', '곡택']
+                },
+                '승격': {
+                    '보': ['음곡', '곡택'],
+                    '사': ['태백', '대릉']
+                }
+            },
+            '삼초경': {
+                '정격': {
+                    '보': ['임읍', '중저'],
+                    '사': ['통곡', '액문']
+                },
+                '승격': {
+                    '보': ['통곡', '액문'],
+                    '사': ['족삼리', '천정'] 
+                }
+            },
+            '담경': {
+                '정격': {
+                    '보': ['통곡', '협계'],
+                    '사': ['상양', '규음']
+                },
+                '승격': {
+                    '보': ['상양', '규음'],
+                    '사': ['양곡', '양보']
+                }
+            },
+            '간경': {
+                '정격': {
+                    '보': ['음곡', '곡천'],
+                    '사': ['경거', '중봉']
+                },
+                '승격': {
+                    '보': ['경거', '중봉'],
+                    '사': ['소부', '행간']
+                }
+            }
+        };
+
+        // 경맥 순서
+        const meridianOrder = [
+            '폐경', '대장경', '위경', '비경', '심경', 
+            '소장경', '방광경', '신경', '심포경', '삼초경', 
+            '담경', '간경'
+        ];
+
+        // 게임 변수들
+        let scene, camera, renderer, car, road;
+        let signposts = [];
+        let speed = 0;
+        let carPosition = 0; // 0: 왼쪽 차선, 1: 오른쪽 차선
+        let gameStarted = false;
+        let gameOver = false;
+        let animationFrameId = null;
+        let font = null;
+        let finishReached = false;
+let yellowCards = 0;
+let meridianYellowCards = new Set(); // 경맥별 옐로카드 추적
+let carBlinking = false;
+let blinkStartTime = 0;
+let blinkDuration = 1000; // 깜빡임 지속 시간 (1초)
+let blinkCount = 0; // 깜빡임 횟수
+let isBraking = false; // 감속 중인지 여부
+let brakeStartTime = 0; // 감속 시작 시간
+let originalSpeed = 0; // 감속 시작 시 속도
+let brakeDuration = 1000; // 감속 지속 시간 (1초)
+let finishLinePosition = 0; // 결승선 위치
+let meridianWrongChoice = new Set(); // 잘못된 선택을 한 경맥 추적
+let playerChoices = {}; // 플레이어의 선택 기록 (경맥별로 어떤 모드와 혈자리를 선택했는지)
+let wrongChoiceDetails = {}; // 잘못된 선택의 세부 정보 (어떤 경맥의 어떤 단계에서 잘못 선택했는지)
+let gameStartTime = 0; // 게임 시작 시간
+let gameEndTime = 0; // 게임 종료 시간
+let completedMeridians = 0; // 통과한 경맥 수
+let wrongChoices = {}; // 경맥별 잘못된 선택 정보 (모드와 틀린 단계들)
+let currentNeedleAngle = 0; // 현재 바늘 각도
+let targetNeedleAngle = 0;  // 목표 바늘 각도
+let carWheels = [];
+let meridianModeChoices = [];
+let speedBoostItems = [];
+let preloadedBoostItem = null;
+let boostItemPool = []; // 미리 생성된 아이템 풀
+const BOOST_POOL_SIZE = 3; // 풀 크기 (3개 정도면 충분)
+let speedBoostActive = false; // 속도 부스트 활성화 상태
+let speedBoostStartTime = 0; // 속도 부스트 시작 시간
+let speedBoostDuration = 5000; // 속도 부스트 지속 시간 (5초)
+let speedBoostAmount = 5; // 속도 증가량
+let isRandomMode = false; // 랜덤 모드 여부
+let currentMeridianOrder = []; // 현재 게임에서 사용할 경맥 순서
+
+// 사운드 관련 변수
+let soundEnabled = true;
+let lastLaneChangeTime = 0;
+let lastSignpostTime = 0;
+let bgMusic, carLaneChangeSound, signpostPassSound, 
+    correctChoiceSound, wrongChoiceSound, gameOverSound, gameWinSound;
+        
+        // 현재 게임 진행 상태
+        let currentMeridianIndex = 0;
+        let currentStep = 0; // 0: 정격/승격, 1: 보, 2: 사
+        let selectedMode = ''; // '정격' 또는 '승격'
+        
+        // 키 입력 상태
+        const keys = {
+            ArrowLeft: false,
+            ArrowRight: false
+        };
+
+// 씬 내 모든 객체의 그림자 비활성화
+function disableShadowsForAllObjects() {
+    scene.traverse(function(object) {
+        if (object.isMesh) {
+            object.castShadow = false;
+            object.receiveShadow = false;
+        }
+    });
+    console.log('모든 오브젝트의 그림자 기능이 비활성화되었습니다.');
+}
+
+        // 초기화 함수
+        async function init() {
+    initSound();
+    
+    // 씬 생성
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x87CEEB); // 하늘색 배경
+    
+    // 카메라 설정
+    camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 2, -5);
+    camera.lookAt(0, 0, 5);
+    
+    // 렌더러 설정
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = false;
+    document.body.appendChild(renderer.domElement);
+    
+    // 폰트 로딩
+    const fontLoader = new FontLoader();
+    await new Promise(resolve => {
+        fontLoader.load('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/fonts/helvetiker_regular.typeface.json', loadedFont => {
+            font = loadedFont;
+            resolve();
+        });
+    });
+    
+// 폰트 로딩 후에 아이템 풀 초기화
+    initBoostItemPool(); 
+            
+            // 조명 설정
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(10, 20, 0);
+            directionalLight.castShadow = false;
+            scene.add(directionalLight);
+            
+            // 도로 생성
+            createRoad();
+            
+            // 자동차 생성
+            createCar();
+            
+            // 구름과 환경 생성
+            createEnvironment();
+            
+            // 이벤트 리스너 등록
+            window.addEventListener('resize', onWindowResize);
+            window.addEventListener('keydown', handleKeyDown);
+            window.addEventListener('keyup', handleKeyUp);
+            
+            // 모바일 지원 추가
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            if (isMobile) {
+                // 왼쪽 터치 영역
+                const leftTouchArea = document.createElement('div');
+                leftTouchArea.style.position = 'absolute';
+                leftTouchArea.style.left = '0';
+                leftTouchArea.style.top = '0';
+                leftTouchArea.style.width = '50%';
+                leftTouchArea.style.height = '100%';
+                leftTouchArea.style.zIndex = '50';
+                document.body.appendChild(leftTouchArea);
+                
+                // 오른쪽 터치 영역
+                const rightTouchArea = document.createElement('div');
+                rightTouchArea.style.position = 'absolute';
+                rightTouchArea.style.right = '0';
+                rightTouchArea.style.top = '0';
+                rightTouchArea.style.width = '50%';
+                rightTouchArea.style.height = '100%';
+                rightTouchArea.style.zIndex = '50';
+                document.body.appendChild(rightTouchArea);
+                
+                // 터치 이벤트 처리
+leftTouchArea.addEventListener('touchstart', () => {
+    keys.ArrowLeft = true;
+    // 차선 변경 소리 재생
+    const now = Date.now();
+    if (now - lastLaneChangeTime > 300) { // 300ms 쿨다운
+        playSound(carLaneChangeSound);
+        lastLaneChangeTime = now;
+    }
+});
+                leftTouchArea.addEventListener('touchend', () => {
+                    keys.ArrowLeft = false;
+                });
+                
+rightTouchArea.addEventListener('touchstart', () => {
+    keys.ArrowRight = true;
+    // 차선 변경 소리 재생
+    const now = Date.now();
+    if (now - lastLaneChangeTime > 300) { // 300ms 쿨다운
+        playSound(carLaneChangeSound);
+        lastLaneChangeTime = now;
+    }
+});
+                rightTouchArea.addEventListener('touchend', () => {
+                    keys.ArrowRight = false;
+                });
+            }
+
+// 토글 스위치 이벤트 리스너 추가
+document.getElementById('toggleSwitch').addEventListener('click', function() {
+    isRandomMode = !isRandomMode;
+    const toggleSwitch = document.getElementById('toggleSwitch');
+    const toggleLabel = document.getElementById('toggleLabel');
+    
+    if (isRandomMode) {
+        toggleSwitch.classList.add('active');
+        toggleLabel.textContent = 'ON';
+    } else {
+        toggleSwitch.classList.remove('active');
+        toggleLabel.textContent = 'OFF';
+    }
+});
+            
+//// 게임 시작 버튼 이벤트에 직접 음악 재생 추가
+document.getElementById('startBtn').addEventListener('click', function() {
+    startGame();
+    
+    if (soundEnabled) {
+        const musicPromise = bgMusic.play();
+        if (musicPromise !== undefined) {
+            musicPromise.then(() => {
+                console.log("배경음악 시작 성공!");
+            }).catch(e => {
+                console.error("배경음악 자동 재생 실패:", e);
+                // alert 메시지 제거
+                
+                // 조용히 화면 클릭 시 음악 재생 시도
+                document.addEventListener('click', function playOnce() {
+                    bgMusic.play().catch(err => {
+                        console.log("다시 시도 실패:", err);
+                    });
+                    document.removeEventListener('click', playOnce);
+                }, { once: true });
+            });
+        }
+    }
+});
+            
+// 사운드 토글 버튼 이벤트
+document.getElementById('soundToggle').addEventListener('click', toggleSound);
+
+// 속도계 게이지 눈금 생성
+const gaugeScale = document.querySelector('.gauge-scale');
+// 속도계 범위 설정: 최소 15km/h, 최대 45km/h
+const minGaugeSpeed = 15;
+const maxGaugeSpeed = 45;
+const speedRange = maxGaugeSpeed - minGaugeSpeed;
+
+// 모바일 여부 확인 (화면 크기 기반)
+const isMobileScreen = window.innerWidth < 768;
+
+for (let i = 0; i <= 180; i += 15) {
+    const tick = document.createElement('div');
+    tick.className = 'tick';
+    const isMainTick = i % 45 === 0; // 45도마다 주요 눈금 표시
+    
+// 모바일에서 크기 조정 (눈금 길이를 더 짧게)
+const tickWidth = isMainTick ? (isMobileScreen ? '1.5px' : '2px') : (isMobileScreen ? '0.8px' : '1px');
+const tickHeight = isMainTick ? (isMobileScreen ? '8px' : '12px') : (isMobileScreen ? '5px' : '8px'); // 모바일에서 더 짧게
+const transformOrigin = isMobileScreen ? 'center 60px' : 'center 75px'; // 모바일에서 원점 조정
+const translateY = isMobileScreen ? '3px' : '5px'; // 모바일에서 더 안쪽으로
+
+// ... 눈금 숫자 부분 ...
+    
+    tick.style.cssText = `
+        position: absolute;
+        width: ${tickWidth};
+        height: ${tickHeight};
+        background-color: ${isMainTick ? 'white' : 'rgba(255,255,255,0.7)'};
+        transform-origin: ${transformOrigin};
+        left: calc(50% - ${isMainTick ? (isMobile ? '0.75px' : '1px') : (isMobile ? '0.4px' : '0.5px')});
+        top: 0;
+        transform: rotate(${i}deg) translateY(${translateY});
+    `;
+    gaugeScale.appendChild(tick);
+    
+    // 눈금에 숫자 추가 (15-45km/h 범위)
+    if (i % 30 === 0) { // 30도마다 숫자 표시 (5개의 숫자)
+        const label = document.createElement('div');
+        label.className = 'tick-label';
+        // 0-180도를 15-45km/h 범위로 변환
+        const speedValue = Math.floor(minGaugeSpeed + (i / 180) * speedRange);
+        label.textContent = speedValue;
+        
+        const angle = i - 90;
+const distance = isMobileScreen ? 38 : 40; // 모바일에서 거리를 늘려서 테두리 쪽으로
+const radians = angle * Math.PI / 180;
+const fontSize = isMobileScreen ? '7px' : '9px'; // 모바일에서 폰트 크기를 더 작게
+        
+        label.style.cssText = `
+            position: absolute;
+            color: white;
+            font-size: ${fontSize};
+            transform-origin: center;
+            left: ${50 + Math.cos(radians) * distance}%;
+            top: ${50 + Math.sin(radians) * distance}%;
+            transform: translate(-50%, -50%);
+        `;
+        gaugeScale.appendChild(label);
+    }
+}
+
+// 초기 렌더링
+    disableShadowsForAllObjects(); // 모든 객체의 그림자 비활성화
+    renderer.render(scene, camera);
+   
+// 게임 시작 버튼 바로 활성화
+const startBtn = document.getElementById('startBtn');
+startBtn.disabled = false;
+startBtn.style.cursor = 'pointer';
+startBtn.textContent = "게임 시작";
+startBtn.style.backgroundColor = '#ff4a4a';
+startBtn.style.transition = "background-color 0.3s, transform 0.3s";
+
+// 백그라운드에서 리소스 로딩 계속 진행
+const loadResources = async () => {
+    try {
+        // 오디오 리소스 로드
+        const audioElements = [
+            bgMusic, carLaneChangeSound, signpostPassSound, 
+            correctChoiceSound, wrongChoiceSound, gameOverSound, gameWinSound
+        ];
+        
+        // 각 오디오 요소에 대해 로드 시도
+        audioElements.forEach(audio => {
+            if (audio) {
+                audio.load();
+            }
+        });
+        
+        console.log('리소스 로딩이 백그라운드에서 진행 중입니다.');
+    } catch (error) {
+        console.error('리소스 로딩 중 오류 발생:', error);
+    }
+};
+
+// 백그라운드 로딩 시작
+loadResources();
+}
+
+ function initBoostItemPool() {
+    console.log("속도 증가 아이템 풀 초기화 시작");
+    
+    // 이미 생성된 아이템 풀이 있으면 추가 생성하지 않음
+    if (boostItemPool.length > 0) {
+        console.log("아이템 풀이 이미 초기화되어 있음");
+        return;
+    }
+    
+    // 미리 정해진 개수만큼 아이템을 생성하여 풀에 추가
+    for (let i = 0; i < BOOST_POOL_SIZE; i++) {
+        // 다이아몬드 그룹 생성
+        const boostGroup = new THREE.Group();
+        
+        // 다이아몬드 모양 생성
+        const diamondGeometry = new THREE.OctahedronGeometry(0.6, 0);
+        const diamondMaterial = new THREE.MeshPhysicalMaterial({
+            color: 0x8a2be2, // 보라색
+            transparent: true,
+            opacity: i === 0 ? 0.001 : 0.7, // 첫 번째 아이템은 거의 투명하게 설정
+            metalness: 0.8,
+            roughness: 0.2,
+            reflectivity: 0.8,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.1
+        });
+        
+        const diamond = new THREE.Mesh(diamondGeometry, diamondMaterial);
+        diamond.position.y = 0.8;
+        diamond.castShadow = true;
+        boostGroup.add(diamond);
+        
+        // "+5" 텍스트 추가 - 텍스트 지오메트리를 미리 생성하여 재사용
+        if (font) {
+            const textGeometry = new TextGeometry("+5", {
+                font: font,
+                size: 0.4,
+                height: 0.1,
+                curveSegments: 12,
+                bevelEnabled: false
+            });
+            
+            textGeometry.computeBoundingBox();
+            const textWidth = textGeometry.boundingBox.max.x - textGeometry.boundingBox.min.x;
+            
+            const textMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0xFFFFFF,
+                transparent: true,
+                opacity: i === 0 ? 0.001 : 1.0 // 첫 번째 아이템은 거의 투명하게 설정
+            });
+const textMesh = new THREE.Mesh(textGeometry, textMaterial);
+            
+textMesh.position.set(-textWidth/2, 0.7, 0);
+boostGroup.add(textMesh);
+        }
+        
+        // 빛나는 효과를 위한 포인트 라이트 추가
+        const light = new THREE.PointLight(0x8a2be2, i === 0 ? 0.01 : 2, 3); // 첫번째 아이템은 빛 강도를 매우 약하게
+        light.position.set(0, 1, 0);
+        boostGroup.add(light);
+        
+        // 첫 번째 아이템은 화면 영역 근처에 배치하되 거의 보이지 않게 설정
+        if (i === 0) {
+            // 첫 번째 아이템은 카메라 뒤쪽에 위치시켜 화면에 보이지 않게
+            boostGroup.position.set(0, 0.5, -10);
+            boostGroup.userData = { 
+                type: 'speedBoost', 
+                active: true, // 첫 번째 아이템은 활성 상태로 시작
+                animationId: null,
+                isWarmup: true // 웜업용 아이템 표시
+            };
+            
+            // 첫 번째 아이템 애니메이션 시작
+            const animateWarmupItem = function() {
+                if (boostGroup.userData.isWarmup) {
+                    boostGroup.rotation.y += 0.03;
+                    boostGroup.userData.animationId = requestAnimationFrame(animateWarmupItem);
+                }
+            };
+            boostGroup.userData.animationId = requestAnimationFrame(animateWarmupItem);
+            
+            // 5초 후 비활성화
+            setTimeout(() => {
+                if (boostGroup.userData.isWarmup) {
+                    boostGroup.userData.isWarmup = false;
+                    boostGroup.userData.active = false;
+                    boostGroup.position.y = -1000;
+                    
+                    if (boostGroup.userData.animationId) {
+                        cancelAnimationFrame(boostGroup.userData.animationId);
+                        boostGroup.userData.animationId = null;
+                    }
+                    
+                    // 투명도를 정상으로 복구
+                    boostGroup.traverse(child => {
+                        if (child.isMesh && child.material && child.material.transparent) {
+                            child.material.opacity = child.material.color.r === 1 ? 1.0 : 0.7;
+                        }
+                    });
+                    
+                    if (boostGroup.children[2] && boostGroup.children[2].isLight) {
+                        boostGroup.children[2].intensity = 2;
+                    }
+                    
+                    console.log("아이템 웜업 완료");
+                }
+            }, 5000);
+        } else {
+            // 나머지 아이템은 비활성화 상태로 화면 밖에 배치
+            boostGroup.position.set(0, -1000, 0);
+            boostGroup.userData = { 
+                type: 'speedBoost', 
+                active: false,
+                animationId: null
+            };
+        }
+        
+        scene.add(boostGroup);
+        
+        // 풀에 추가
+        boostItemPool.push(boostGroup);
+        
+        console.log(`아이템 풀 객체 #${i} 생성 완료`);
+    }
+    
+    console.log(`속도 증가 아이템 풀 초기화 완료 (${BOOST_POOL_SIZE}개)`);
+}
+
+function createTextTexture(text, color = '#FFFFFF', fontSize = 70, bgColor = '#004d00') {
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+    canvas.width = 256;
+    canvas.height = 128;
+    
+    context.fillStyle = bgColor;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+
+    // 폰트 사이즈 설정 - 모든 텍스트 일관되게
+    context.font = `bold ${fontSize}px "Noto Sans KR", Arial, sans-serif`;
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.fillStyle = color;
+    context.fillText(text, canvas.width / 2, canvas.height / 2);
+    
+    const texture = new THREE.CanvasTexture(canvas);
+    return texture;
+}
+        
+function createRoad() {
+    // 도로 길이를 더 확장 (1000)
+    const roadLength = 1000;
+    const roadExtensionBack = 50; // 뒤쪽으로 50만큼 확장
+    const totalRoadLength = roadLength + roadExtensionBack;
+    
+    // 도로 생성 (단순한 회색 도로)
+    const roadGeometry = new THREE.PlaneGeometry(6, totalRoadLength);
+    const roadMaterial = new THREE.MeshStandardMaterial({ color: 0x555555 });
+    road = new THREE.Mesh(roadGeometry, roadMaterial);
+    road.rotation.x = -Math.PI / 2;
+    // 도로 위치를 뒤쪽으로 확장하기 위해 조정
+    road.position.z = (totalRoadLength / 2) - roadExtensionBack;
+    road.receiveShadow = false;
+    scene.add(road);
+    
+    // 도로 가운데 차선 표시
+    const centerLineGeometry = new THREE.PlaneGeometry(0.2, totalRoadLength);
+    const centerLineMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const centerLine = new THREE.Mesh(centerLineGeometry, centerLineMaterial);
+    centerLine.rotation.x = -Math.PI / 2;
+    centerLine.position.z = (totalRoadLength / 2) - roadExtensionBack;
+    centerLine.position.y = 0.01;
+    scene.add(centerLine);
+    
+    // 도로 양쪽 가장자리 선
+    for (let i = -1; i <= 1; i += 2) {
+        const edgeLineGeometry = new THREE.PlaneGeometry(0.2, totalRoadLength);
+        const edgeLineMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const edgeLine = new THREE.Mesh(edgeLineGeometry, edgeLineMaterial);
+        edgeLine.rotation.x = -Math.PI / 2;
+        edgeLine.position.z = (totalRoadLength / 2) - roadExtensionBack;
+        edgeLine.position.x = i * 3;
+        edgeLine.position.y = 0.01;
+        scene.add(edgeLine);
+    }
+    
+    // 노란 점선 추가 (양쪽 차선) - 더 멀리까지 확장
+    for (let z = -roadExtensionBack + 5; z < roadLength - 10; z += 10) {
+        const dashGeometry = new THREE.PlaneGeometry(1, 0.3);
+        const dashMaterial = new THREE.MeshBasicMaterial({ color: 0xffff00 });
+        
+        // 왼쪽 차선
+        const leftDash = new THREE.Mesh(dashGeometry, dashMaterial);
+        leftDash.rotation.x = -Math.PI / 2;
+        leftDash.position.set(-1.5, 0.02, z);
+        scene.add(leftDash);
+        
+        // 오른쪽 차선
+        const rightDash = new THREE.Mesh(dashGeometry, dashMaterial);
+        rightDash.rotation.x = -Math.PI / 2;
+        rightDash.position.set(1.5, 0.02, z);
+        scene.add(rightDash);
+    }
+    
+    // 해변 생성 - 도로 길이에 맞게 확장
+    const beachGeometry = new THREE.PlaneGeometry(100, totalRoadLength * 1.2); // 도로보다 20% 더 길게
+    const beachMaterial = new THREE.MeshStandardMaterial({ color: 0xf0e68c });
+    const beach = new THREE.Mesh(beachGeometry, beachMaterial);
+    beach.rotation.x = -Math.PI / 2;
+    beach.position.z = (totalRoadLength / 2) - roadExtensionBack;
+    beach.position.y = -0.1;
+    scene.add(beach);
+    
+    // 바다 생성 - 더 넓게 확장
+    const seaGeometry = new THREE.PlaneGeometry(1500, 1500);
+    const seaMaterial = new THREE.MeshStandardMaterial({ 
+        color: 0x0077be,
+        transparent: true,
+        opacity: 0.8
+    });
+    const sea = new THREE.Mesh(seaGeometry, seaMaterial);
+    sea.rotation.x = -Math.PI / 2;
+    sea.position.y = -0.2;
+    sea.position.z = (totalRoadLength / 2) - roadExtensionBack; // 도로 중앙에 맞춤
+    scene.add(sea);
+}
+
+
+       function createCar() {
+    // 자동차 그룹 생성
+    car = new THREE.Group();
+    car.position.set(-1.5, 0.5, 0); // 왼쪽 차선에서 시작
+    scene.add(car);
+    
+    // 자동차 본체 (하단부)
+    const bodyLowerGeometry = new THREE.BoxGeometry(1.5, 0.3, 3);
+    const bodyMaterial = new THREE.MeshStandardMaterial({ 
+        color: 0xff0000,
+        transparent: true, // 투명도 활성화
+        opacity: 1.0 // 기본적으로 불투명
+    });
+    const bodyLower = new THREE.Mesh(bodyLowerGeometry, bodyMaterial);
+    bodyLower.position.set(0, 0, 0);
+    bodyLower.castShadow = false; 
+    car.add(bodyLower);
+    
+    // 자동차 본체 (상단부)
+    const bodyUpperGeometry = new THREE.BoxGeometry(1.3, 0.24, 2); 
+    const bodyUpper = new THREE.Mesh(bodyUpperGeometry, bodyMaterial);
+    bodyUpper.position.set(0, 0.25, 0.2);
+    bodyUpper.castShadow = false; // 그림자 생성 비활성화
+    car.add(bodyUpper);
+    
+    // 측면 창문 추가 (왼쪽)
+    const glassMaterial = new THREE.MeshStandardMaterial({ 
+        color: 0x88ccff,
+        transparent: true,
+        opacity: 0.7
+    });
+    
+    const leftWindowGeometry = new THREE.PlaneGeometry(1.5, 0.2);
+    const leftWindow = new THREE.Mesh(leftWindowGeometry, glassMaterial);
+    leftWindow.position.set(-0.65, 0.25, 0.2);
+    leftWindow.rotation.y = Math.PI / 2;
+    leftWindow.castShadow = false; // 그림자 생성 비활성화
+    car.add(leftWindow);
+    
+    // 측면 창문 추가 (오른쪽)
+    const rightWindowGeometry = new THREE.PlaneGeometry(1.5, 0.2);
+    const rightWindow = new THREE.Mesh(rightWindowGeometry, glassMaterial);
+    rightWindow.position.set(0.65, 0.25, 0.2);
+    rightWindow.rotation.y = -Math.PI / 2;
+    rightWindow.castShadow = false; // 그림자 생성 비활성화
+    car.add(rightWindow);
+    
+    // 테일라이트 (뒤)
+    const taillightPositions = [[-0.6, 0.08, -1.48], [0.6, 0.08, -1.48]];
+    taillightPositions.forEach(pos => {
+        const taillightGeometry = new THREE.BoxGeometry(0.3, 0.13, 0.05);
+        const taillightMaterial = new THREE.MeshStandardMaterial({ 
+            color: 0xff0000,
+            emissive: 0xff0000,
+            emissiveIntensity: 0.8,
+            transparent: true, // 투명도 활성화
+            opacity: 1.0 // 기본적으로 불투명
+        });
+        const taillight = new THREE.Mesh(taillightGeometry, taillightMaterial);
+        taillight.position.set(...pos);
+        taillight.castShadow = false; // 그림자 생성 비활성화
+        car.add(taillight);
+    });
+    
+    // 바퀴 생성
+    carWheels = []; // 바퀴 객체 배열 초기화
+    
+    const wheelPositions = [
+        [-0.7, -0.3, 0.7],  // 왼쪽 앞
+        [0.7, -0.3, 0.7],   // 오른쪽 앞
+        [-0.7, -0.3, -0.7], // 왼쪽 뒤
+        [0.7, -0.3, -0.7]   // 오른쪽 뒤
+    ];
+    
+    // 바퀴 생성 부분
+    wheelPositions.forEach(position => {
+        // 바퀴 타이어 부분
+        const wheelGeometry = new THREE.CylinderGeometry(0.35, 0.35, 0.2, 16);
+        const wheelMaterial = new THREE.MeshStandardMaterial({ 
+            color: 0x333333,
+            transparent: true,
+            opacity: 1.0
+        });
+        const wheel = new THREE.Mesh(wheelGeometry, wheelMaterial);
+        wheel.rotation.z = Math.PI / 2;
+        wheel.position.set(...position);
+        wheel.castShadow = false; // 바퀴 그림자 비활성화
+        car.add(wheel);
+        
+        // 휠 캡 부분 (회전할 필요는 없으나 시각적 구분을 위해 추가)
+        const wheelCapGeometry = new THREE.CylinderGeometry(0.2, 0.2, 0.22, 16);
+        const wheelCapMaterial = new THREE.MeshStandardMaterial({ 
+            color: 0xcccccc,
+            transparent: true,
+            opacity: 1.0
+        });
+        const wheelCap = new THREE.Mesh(wheelCapGeometry, wheelCapMaterial);
+        wheelCap.rotation.z = Math.PI / 2;
+        wheelCap.position.set(...position);
+        wheelCap.castShadow = false; // 휠캡 그림자 비활성화
+        car.add(wheelCap);
+        
+        // 휠에 회전 선을 추가하여 회전을 더 명확하게 보이게 함
+        const wheelStripeMaterial = new THREE.MeshBasicMaterial({ color: 0x222222 });
+        const wheelStripeGeometry = new THREE.BoxGeometry(0.3, 0.03, 0.03);
+        const wheelStripe = new THREE.Mesh(wheelStripeGeometry, wheelStripeMaterial);
+        wheelStripe.position.set(0, 0, 0.001); 
+        wheelStripe.castShadow = false; // 바퀴 줄무늬 그림자 비활성화
+        wheel.add(wheelStripe);
+        
+        // 휠의 측면에 패턴 추가
+        for (let i = 0; i < 6; i++) {
+            const angle = (i / 6) * Math.PI * 2;
+            const dotGeometry = new THREE.BoxGeometry(0.05, 0.03, 0.01); // 크기 축소
+            const dotMaterial = new THREE.MeshBasicMaterial({ color: 0x222222 });
+            const dot = new THREE.Mesh(dotGeometry, dotMaterial);
+            dot.position.set(0.15 * Math.cos(angle), 0.15 * Math.sin(angle), 0.001); 
+            dot.castShadow = false; // 바퀴 점 패턴 그림자 비활성화
+            wheel.add(dot);
+        }
+        
+        // 바퀴 객체를 배열에 저장 (회전 애니메이션을 위함)
+        carWheels.push(wheel);
+    });
+    
+    // 단순화된 그림자 메시 추가 (최적화를 위한 추가 객체)
+    // 이것은 실제 자동차의 하단에만 단순한 그림자를 드리우는 요소입니다
+    const shadowPlaneGeometry = new THREE.BoxGeometry(1.4, 0.02, 2.8);
+    const shadowMaterial = new THREE.MeshStandardMaterial({ 
+        color: 0x000000,
+        transparent: true,
+        opacity: 0.0 // 보이지 않게 설정
+    });
+    const shadowPlane = new THREE.Mesh(shadowPlaneGeometry, shadowMaterial);
+    shadowPlane.position.set(0, -0.32, 0); // 자동차 밑에 위치
+    shadowPlane.castShadow = true; // 그림자만 생성하는 용도
+    shadowPlane.visible = false; // 보이지 않게 설정 (그림자만 필요)
+    car.add(shadowPlane);
+}
+
+ function createSignpost(x, z, text, side, data) {
+    // 이정표 기둥
+    const poleGeometry = new THREE.BoxGeometry(0.2, 3.5, 0.2);
+    const poleMaterial = new THREE.MeshStandardMaterial({ color: 0x888888 });
+    const pole = new THREE.Mesh(poleGeometry, poleMaterial);
+    pole.position.set(x, 1.75, z);
+    pole.castShadow = false;
+    scene.add(pole);
+    
+    // 이정표 판 생성
+    const signGeometry = new THREE.BoxGeometry(2.0, 1.2, 0.1);
+    
+    // 텍스처 기반 재질 생성 (단계에 따라 색상 변경)
+    let bgColor = '#004d00'; // 기본 녹색
+    let fontSize = 50; // 기본 글씨 크기
+    
+    if (data.step === '선택') {
+        // 정격/승격 선택 이정표는 파란색 배경과 1.2배 크기의 글씨
+        bgColor = '#000066';
+        fontSize = 60; // 50 * 1.2 = 60
+    } else if (data.step === '보') {
+        // 보 이정표는 빨간색 배경
+        bgColor = '#660000';
+    } else if (data.step === '사') {
+        // 사 이정표는 검정색 배경
+        bgColor = '#333333';
+    }
+    
+    const texture = createTextTexture(text, '#FFFFFF', fontSize, bgColor);
+    const signMaterial = new THREE.MeshBasicMaterial({ 
+        map: texture,
+        color: 0xffffff
+    });
+    
+    const sign = new THREE.Mesh(signGeometry, signMaterial);
+    
+    // 이정표는 도로와 수직이 되도록 배치
+    if (side === 'left') {
+        sign.position.set(x + 1.0, 3.0, z);
+        sign.rotation.y = 0; // 도로와 수직 방향
+    } else {
+        sign.position.set(x - 1.0, 3.0, z);
+        sign.rotation.y = 0; // 도로와 수직 방향
+    }
+        
+    sign.castShadow = false;
+    scene.add(sign);
+    
+    // 이정표 데이터 저장
+    signposts.push({
+        position: side,
+        x: side === 'left' ? -3 : 3,
+        z: z,
+        text: text,
+        meridian: data.meridian,
+        mode: data.mode,
+        step: data.step,
+        isCorrect: data.isCorrect,
+        passed: false
+    });
+}
+
+function createSignposts() {
+   // 이정표 배치 간격 계산
+   const baseSpacing = 20; // 기본 간격
+   const betweenMeridianSpacing = baseSpacing * 1.4; // 경맥 간 간격 (1.4배)
+   
+   let currentZ = 10; // 시작 위치
+   let finishLineZ = 0; // 결승선 위치
+   
+   signposts = []; // 이정표 배열 초기화
+   
+   // 첫 번째 경맥 이름을 도로에 표시
+   createRoadText(currentMeridianOrder[0], currentZ - baseSpacing);
+   
+   // 모든 경맥에 대해 이정표 생성 (현재 게임 순서 사용)
+   currentMeridianOrder.forEach((meridian, meridianIndex) => {
+       const meridianData = saamData[meridian];
+       
+      // 1. 정격/승격 이정표
+const leftFirst = Math.random() < 0.5 ? '정격' : '승격'; 
+const rightFirst = leftFirst === '정격' ? '승격' : '정격';
+
+// 경맥 이름 줄여서 사용 (예: 폐경 -> 폐, 대장경 -> 대장)
+let shortMeridian = meridian;
+if (meridian === '폐경') shortMeridian = '폐';
+else if (meridian === '대장경') shortMeridian = '대장';
+else if (meridian === '위경') shortMeridian = '위';
+else if (meridian === '비경') shortMeridian = '비';
+else if (meridian === '심경') shortMeridian = '심';
+else if (meridian === '소장경') shortMeridian = '소장';
+else if (meridian === '방광경') shortMeridian = '방광';
+else if (meridian === '신경') shortMeridian = '신';
+else if (meridian === '심포경') shortMeridian = '심포';
+else if (meridian === '삼초경') shortMeridian = '삼초';
+else if (meridian === '담경') shortMeridian = '담';
+else if (meridian === '간경') shortMeridian = '간';
+
+// 줄임말과 모드를 붙인 텍스트 생성
+const leftText = `${shortMeridian}${leftFirst}`;
+const rightText = `${shortMeridian}${rightFirst}`;
+
+createSignpost(-3, currentZ, leftText, 'left', { 
+   meridian: meridian, 
+   mode: leftFirst, 
+   step: '선택',
+   isCorrect: true // 둘 다 선택 가능하므로 양쪽 모두 correct
+});
+
+createSignpost(3, currentZ, rightText, 'right', { 
+   meridian: meridian, 
+   mode: rightFirst, 
+   step: '선택',
+   isCorrect: true
+});
+       
+       currentZ += baseSpacing;
+       
+       // 2. 보 혈자리 이정표 - 한쪽은 정격의 보, 다른 쪽은 승격의 보
+       // 왼쪽에 정격의 보를 놓을지 승격의 보를 놓을지 랜덤하게 결정
+       const boLeftIsJeonggyeok = Math.random() < 0.5;
+       
+       // 왼쪽 이정표
+       const leftBoMode = boLeftIsJeonggyeok ? '정격' : '승격';
+       const leftBoPoints = meridianData[leftBoMode]['보'];
+       createSignpost(-3, currentZ, leftBoPoints.join(' '), 'left', { 
+           meridian: meridian, 
+           mode: leftBoMode, 
+           step: '보',
+           isCorrect: true
+       });
+       
+       // 오른쪽 이정표 - 왼쪽과 반대 모드
+       const rightBoMode = boLeftIsJeonggyeok ? '승격' : '정격';
+       const rightBoPoints = meridianData[rightBoMode]['보'];
+       createSignpost(3, currentZ, rightBoPoints.join(' '), 'right', { 
+           meridian: meridian, 
+           mode: rightBoMode, 
+           step: '보',
+           isCorrect: true
+       });
+       
+       currentZ += baseSpacing;
+       
+       // 3. 사 혈자리 이정표 - 한쪽은 정격의 사, 다른 쪽은 승격의 사
+       // 왼쪽에 정격의 사를 놓을지 승격의 사를 놓을지 랜덤하게 결정
+       const saLeftIsJeonggyeok = Math.random() < 0.5;
+       
+       // 왼쪽 이정표
+       const leftSaMode = saLeftIsJeonggyeok ? '정격' : '승격';
+       const leftSaPoints = meridianData[leftSaMode]['사'];
+       createSignpost(-3, currentZ, leftSaPoints.join(' '), 'left', { 
+           meridian: meridian, 
+           mode: leftSaMode, 
+           step: '사',
+           isCorrect: true
+       });
+       
+       // 오른쪽 이정표 - 왼쪽과 반대 모드
+       const rightSaMode = saLeftIsJeonggyeok ? '승격' : '정격';
+       const rightSaPoints = meridianData[rightSaMode]['사'];
+       createSignpost(3, currentZ, rightSaPoints.join(' '), 'right', { 
+           meridian: meridian, 
+           mode: rightSaMode, 
+           step: '사',
+           isCorrect: true
+       });
+       
+       // 마지막 경맥이 아니면 경맥 간 간격 추가 및 다음 경맥 이름 표시
+       if (meridianIndex < currentMeridianOrder.length - 1) {
+           const nextMeridian = currentMeridianOrder[meridianIndex + 1];
+           currentZ += betweenMeridianSpacing / 2; // 중간 지점에 텍스트 배치
+           
+           // 도로 위에 다음 경맥 이름 표시
+           createRoadText(nextMeridian, currentZ);
+           
+           currentZ += betweenMeridianSpacing / 2; // 나머지 간격 추가
+       } else {
+           // 결승선 위치 설정 (마지막 이정표 이후)
+           finishLineZ = currentZ + baseSpacing * 1.5; // 간격을 조금 더 넓게
+           createFinishLine(finishLineZ);
+       }
+   });
+   
+   return finishLineZ; // 결승선 위치 반환
+}
+
+function createRoadText(text, z) {
+    // 텍스트 질감 생성 (세로 쓰기를 위해 가로세로 비율 변경)
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+    canvas.width = 270;  // 너비 축소 (원래 300에서 10% 축소)
+    canvas.height = 810; // 높이 축소 (원래 900에서 10% 축소)
+    
+    // 배경은 투명하게
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // 텍스트 설정 - 글자 크기 축소 (원래 247.5에서 10% 축소)
+    const fontSize = 223; // 약 10% 축소 (247.5 * 0.9 = 222.75, 반올림)
+    context.font = `bold ${fontSize}px "Noto Sans KR", sans-serif`;
+    context.fillStyle = 'white';
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    
+    // 글자를 세로로 배치
+    const chars = text.split('');
+    for (let i = 0; i < chars.length; i++) {
+        // 각 글자를 세로로 배치 (위에서 아래로)
+        context.fillText(
+            chars[i], 
+            canvas.width / 2, 
+            (i + 0.5) * (fontSize * 1.2) // 줄 간격 120%
+        );
+    }
+    
+    // 텍스쳐 생성
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.needsUpdate = true;
+    
+    // 왼쪽 차선 텍스트
+    const leftTextGeometry = new THREE.PlaneGeometry(3.04, 10.13); 
+    const leftTextMaterial = new THREE.MeshBasicMaterial({
+        map: texture,
+        transparent: true,
+        depthWrite: false
+    });
+    const leftText = new THREE.Mesh(leftTextGeometry, leftTextMaterial);
+    leftText.rotation.x = -Math.PI / 2; // 바닥에 누워있게
+    leftText.rotation.z = Math.PI; // 차에서 보는 방향으로 뒤집기
+    leftText.position.set(-1.5, 0.05, z); // 왼쪽 차선 위
+    scene.add(leftText);
+    
+    // 오른쪽 차선 텍스트 (동일한 텍스쳐 재사용)
+    const rightTextGeometry = new THREE.PlaneGeometry(3.04, 10.13); 
+    const rightTextMaterial = new THREE.MeshBasicMaterial({
+        map: texture,
+        transparent: true,
+        depthWrite: false
+    });
+    const rightText = new THREE.Mesh(rightTextGeometry, rightTextMaterial);
+    rightText.rotation.x = -Math.PI / 2; // 바닥에 누워있게
+    rightText.rotation.z = Math.PI; // 차에서 보는 방향으로 뒤집기
+    rightText.position.set(1.5, 0.05, z); // 오른쪽 차선 위
+    scene.add(rightText);
+    
+    return { leftText, rightText };
+}
+
+        function createFinishLine(z) {
+    console.log(`결승선 생성: 위치 z=${z}`);
+
+            // 결승선 생성
+            const finishLineGeometry = new THREE.PlaneGeometry(6, 1);
+            const finishLineMaterial = new THREE.MeshBasicMaterial({ color: 0xFFFF00 });
+            const finishLine = new THREE.Mesh(finishLineGeometry, finishLineMaterial);
+            finishLine.rotation.x = -Math.PI / 2;
+            finishLine.position.set(0, 0.02, z);
+            scene.add(finishLine);
+            
+            // 깃발 생성
+            const flagPoleGeometry = new THREE.CylinderGeometry(0.05, 0.05, 3, 8);
+            const flagPoleMaterial = new THREE.MeshStandardMaterial({ color: 0x888888 });
+            const flagPole = new THREE.Mesh(flagPoleGeometry, flagPoleMaterial);
+            flagPole.position.set(3.5, 1.5, z);
+            scene.add(flagPole);
+            
+            // 깃발 천 부분 (체크무늬 패턴)
+            const flagGeometry = new THREE.PlaneGeometry(1.2, 0.8);
+            const flagCanvas = document.createElement('canvas');
+            flagCanvas.width = 128;
+            flagCanvas.height = 64;
+            const flagCtx = flagCanvas.getContext('2d');
+
+            // 체크무늬 패턴 생성
+            const squareSize = 16;
+            flagCtx.fillStyle = '#FFFFFF';
+            flagCtx.fillRect(0, 0, flagCanvas.width, flagCanvas.height);
+            flagCtx.fillStyle = '#FF0000';
+
+            for (let x = 0; x < 8; x++) {
+                for (let y = 0; y < 4; y++) {
+                    if ((x + y) % 2 === 0) {
+                        flagCtx.fillRect(x * squareSize, y * squareSize, squareSize, squareSize);
+                    }
+                }
+            }
+
+            const flagTexture = new THREE.CanvasTexture(flagCanvas);
+            const flagMaterial = new THREE.MeshStandardMaterial({ 
+                map: flagTexture, 
+                side: THREE.DoubleSide,
+                transparent: true 
+            });
+
+            const flag = new THREE.Mesh(flagGeometry, flagMaterial);
+            flag.position.set(3.5 + 0.6, 2.5, z); 
+            flag.rotation.y = Math.PI / 4; 
+            scene.add(flag);
+
+            // 깃발 애니메이션 추가
+            const waveFlag = () => {
+                if (flag) {
+                    flag.rotation.y = Math.PI / 4 + Math.sin(Date.now() * 0.003) * 0.2;
+                    requestAnimationFrame(waveFlag);
+                }
+            };
+            waveFlag();
+            
+            // "FINISH" 텍스트 추가
+            if (font) {
+                const textGeometry = new TextGeometry("FINISH", {
+                    font: font,
+                    size: 0.5,
+                    height: 0.1,
+                    curveSegments: 12,
+                    bevelEnabled: false
+                });
+                
+                const textMaterial = new THREE.MeshBasicMaterial({ color: 0xFF0000 });
+                const textMesh = new THREE.Mesh(textGeometry, textMaterial);
+                
+                // 텍스트 중앙 정렬
+                textGeometry.computeBoundingBox();
+                const textWidth = textGeometry.boundingBox.max.x - textGeometry.boundingBox.min.x;
+                
+                textMesh.position.set(-textWidth/2, 0.5, z + 0.5);
+                textMesh.rotation.y = Math.PI; // 도로를 향하게
+                
+                scene.add(textMesh);
+            }
+            
+            return z;
+        }
+
+function createEnvironment() {
+    // 도로 길이를 기준으로 환경 요소 배치
+    const roadLength = 1000; // 도로 길이와 맞춤
+    
+    // 야자수 나무 개수 증가 (60개)
+    for (let i = 0; i < 60; i++) {
+        const side = Math.random() < 0.5 ? -1 : 1;
+        const x = side * (5 + Math.random() * 3);
+        // 나무 위치 범위 확장 - 도로 전체 길이에 고르게 배치
+        const z = 10 + Math.random() * (roadLength - 20);
+        
+        createPalmTree(x, z);
+    }
+    
+    // 구름 생성 - 개수와 범위를 확장
+    for (let i = 0; i < 35; i++) { // 구름 개수 증가 (35개)
+        const x = -40 + Math.random() * 80;
+        const y = 15 + Math.random() * 10;
+        // 구름 위치 범위 확장 - 도로 전체 길이에 고르게 배치
+        const z = 30 + Math.random() * (roadLength - 60);
+        
+        createCloud(x, y, z);
+    }
+    
+    // 해변 요소 추가 (파라솔, 비치체어 등)
+    createBeachElements(roadLength);
+}
+
+// 사운드 초기화 함수
+function initSound() {
+    // 사운드 요소 가져오기
+    bgMusic = document.getElementById('bgMusic');
+    carLaneChangeSound = document.getElementById('carLaneChangeSound');
+    signpostPassSound = document.getElementById('signpostPassSound');
+    correctChoiceSound = document.getElementById('correctChoiceSound');
+    wrongChoiceSound = document.getElementById('wrongChoiceSound');
+    gameOverSound = document.getElementById('gameOverSound');
+    gameWinSound = document.getElementById('gameWinSound');
+    
+    // 틀린 선택 효과음 소스 변경 및 프리로딩 강화
+    wrongChoiceSound.innerHTML = ''; // 기존 소스 제거
+    const source = document.createElement('source');
+    source.src = 'https://soundbible.com/mp3/Buzzer-SoundBible.com-188422102.mp3';
+    source.type = 'audio/mpeg';
+    wrongChoiceSound.appendChild(source);
+    
+    // 배경음악 소스 설정 및 프리로딩 강화
+    bgMusic.innerHTML = ''; // 기존 소스 제거
+    const bgSource = document.createElement('source');
+    bgSource.src = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"; // 배경음악 URL
+    bgSource.type = 'audio/mpeg';
+    bgMusic.appendChild(bgSource);
+    
+    // 모든 오디오 요소 명시적 로드
+    wrongChoiceSound.load(); 
+    bgMusic.load();
+    carLaneChangeSound.load();
+    signpostPassSound.load();
+    correctChoiceSound.load();
+    gameOverSound.load();
+    gameWinSound.load();
+    
+    // 볼륨 설정
+    bgMusic.volume = 0.4;
+    carLaneChangeSound.volume = 0.3;
+    signpostPassSound.volume = 0.5;
+    correctChoiceSound.volume = 0.5;
+    wrongChoiceSound.volume = 0.4; // 볼륨 조정
+    gameOverSound.volume = 0.6;
+    gameWinSound.volume = 0.6;
+    
+    // 프리로딩을 위한 더미 플레이 (사용자 인터랙션 필요 없는 시점에 무음으로 프리로드)
+    setTimeout(() => {
+        const tempPlay = (sound) => {
+            const oldVolume = sound.volume;
+            sound.volume = 0.001; // 거의 무음으로 설정
+            sound.play()
+                .then(() => {
+                    setTimeout(() => {
+                        sound.pause();
+                        sound.currentTime = 0;
+                        sound.volume = oldVolume; // 원래 볼륨으로 복원
+                    }, 10);
+                })
+                .catch(e => console.log(`${sound.id} 프리로딩 실패, 사용자 인터랙션 필요:`, e));
+        };
+        
+        // 모든 효과음 프리로딩 시도
+        [wrongChoiceSound, carLaneChangeSound, signpostPassSound, 
+         correctChoiceSound, gameOverSound, gameWinSound].forEach(sound => {
+            tempPlay(sound);
+        });
+        
+        // 배경음악 프리로딩은 특별히 처리 (재생 시작 문제 방지)
+        const bgOldVolume = bgMusic.volume;
+        bgMusic.volume = 0.001;
+        const bgPromise = bgMusic.play();
+        if (bgPromise !== undefined) {
+            bgPromise.then(() => {
+                setTimeout(() => {
+                    bgMusic.pause();
+                    bgMusic.currentTime = 0;
+                    bgMusic.volume = bgOldVolume;
+                    console.log("배경음악 프리로딩 성공");
+                }, 10);
+            }).catch(e => {
+                console.log("배경음악 프리로딩 실패, 사용자 인터랙션 필요:", e);
+                bgMusic.volume = bgOldVolume;
+            });
+        }
+    }, 1000); // 게임 로딩 후 1초 후 시도
+}
+
+// 사운드 토글 함수
+function toggleSound() {
+    soundEnabled = !soundEnabled;
+    
+    // 사운드 아이콘 업데이트
+    const soundIcon = document.getElementById('soundIcon');
+    const muteX = soundIcon.querySelector('.mute-x');
+    const soundWaves = soundIcon.querySelectorAll('.sound-wave');
+    
+    if (soundEnabled) {
+        // 소리 켜짐 상태 - 사운드 웨이브 표시
+        soundWaves.forEach(wave => {
+            wave.style.display = '';
+        });
+        
+        // X 표시 제거
+        if (muteX) {
+            muteX.remove();
+        }
+        
+        // 게임이 진행 중이면 배경음악 재생
+        if (gameStarted && !gameOver) {
+            bgMusic.play();
+        }
+    } else {
+        // 소리 꺼짐 상태 - 사운드 웨이브 숨김
+        soundWaves.forEach(wave => {
+            wave.style.display = 'none';
+        });
+        
+        // X 표시 추가 (기존 X가 없을 때만)
+        if (!muteX) {
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', 'M 3 3 L 21 21 M 21 3 L 3 21');
+            path.setAttribute('stroke', 'red');
+            path.setAttribute('stroke-width', '2');
+            path.setAttribute('class', 'mute-x');
+            soundIcon.appendChild(path);
+        }
+        
+        // 배경음악 중지
+        bgMusic.pause();
+    }
+}
+
+// 사운드 실행 함수
+// 사운드 실행 함수 개선
+function playSound(sound) {
+    if (!soundEnabled || !sound) return;
+    
+    // 진행 중인 재생이 있으면 안전하게 중지
+    if (sound._playPromise) {
+        // 이전 재생이 아직 진행 중이면 무시
+        return;
+    }
+    
+    // 오디오 상태 초기화
+    sound.pause();
+    sound.currentTime = 0;
+    
+    // 볼륨 조정
+    if (sound === bgMusic) {
+        sound.volume = 0.4;
+    } else if (sound === gameOverSound || sound === gameWinSound) {
+        sound.volume = 0.6;
+    } else {
+        sound.volume = 0.5;
+    }
+    
+    // 프라미스 저장하고 재생
+    sound._playPromise = sound.play()
+        .then(() => {
+            // 재생이 성공적으로 시작됨
+            delete sound._playPromise;
+        })
+        .catch(error => {
+            console.log("오디오 재생 에러:", error);
+            delete sound._playPromise;
+        });
+}
+
+        function createPalmTree(x, z) {
+            // 줄기
+            const trunkGeometry = new THREE.CylinderGeometry(0.2, 0.3, 3, 8);
+            const trunkMaterial = new THREE.MeshStandardMaterial({ color: 0x8B4513 });
+            const trunk = new THREE.Mesh(trunkGeometry, trunkMaterial);
+            trunk.position.set(x, 1.5, z);
+            trunk.castShadow = false;
+            scene.add(trunk);
+            
+            // 나뭇잎
+            const leavesGeometry = new THREE.ConeGeometry(1, 1, 5);
+            const leavesMaterial = new THREE.MeshStandardMaterial({ color: 0x00AA00 });
+            
+            for (let i = 0; i < 5; i++) {
+                const leaves = new THREE.Mesh(leavesGeometry, leavesMaterial);
+                leaves.position.set(
+                    x + Math.cos(i * Math.PI / 2.5) * 0.5,
+                    3.5,
+                    z + Math.sin(i * Math.PI / 2.5) * 0.5
+                );
+                leaves.rotation.set(
+                    Math.random() * 0.2 - 0.1,
+                    0,
+                    Math.PI / 4 + i * Math.PI / 2.5
+                );
+                leaves.castShadow = false;
+                scene.add(leaves);
+            }
+        }
+
+        function createCloud(x, y, z) {
+            const cloudGroup = new THREE.Group();
+            cloudGroup.position.set(x, y, z);
+            
+            // 구름의 각 부분 생성
+            const numPuffs = 3 + Math.floor(Math.random() * 3);
+            
+            for (let i = 0; i < numPuffs; i++) {
+                const size = 1 + Math.random() * 1.5;
+                const cloudGeometry = new THREE.SphereGeometry(size, 8, 8);
+                const cloudMaterial = new THREE.MeshStandardMaterial({ 
+                    color: 0xffffff,
+                    transparent: true,
+                    opacity: 0.9
+                });
+                const puff = new THREE.Mesh(cloudGeometry, cloudMaterial);
+                
+                const offsetX = (i - numPuffs / 2) * 1.5;
+                const offsetY = Math.random() * 0.5;
+                const offsetZ = Math.random() * 0.5 - 0.25;
+                
+                puff.position.set(offsetX, offsetY, offsetZ);
+                cloudGroup.add(puff);
+            }
+            
+            scene.add(cloudGroup);
+        }
+
+// 수정 후 함수 - 튜브 코드 제거:
+// 수정 후 함수:
+function createBeachElements(roadLength) {
+    // 파라솔과 비치체어 세트 배치 (12개)
+    for (let i = 0; i < 12; i++) {
+        const side = Math.random() < 0.5 ? -1 : 1;
+        // 파라솔은 도로보다 더 바다 쪽에 배치 (도로에서 훨씬 더 멀리)
+        const x = side * (12 + Math.random() * 8);
+        const z = 20 + Math.random() * (roadLength - 40);
+        
+        createParasolSet(x, z);
+    }
+    
+    // 비치볼 배치 (10개)
+    for (let i = 0; i < 10; i++) {
+        const side = Math.random() < 0.5 ? -1 : 1;
+        const x = side * (9 + Math.random() * 6);
+        const z = 30 + Math.random() * (roadLength - 60);
+        
+        createBeachBall(x, z);
+    }
+    
+    // 샌드캐슬 배치 (8개)
+    for (let i = 0; i < 8; i++) {
+        const side = Math.random() < 0.5 ? -1 : 1;
+        const x = side * (10 + Math.random() * 4);
+        const z = 40 + Math.random() * (roadLength - 80);
+        
+        createSandCastle(x, z);
+    }
+    
+    // 등대 배치 (1-2개, 멀리 바다에)
+    const lighthouseCount = 1 + Math.floor(Math.random() * 2);
+    for (let i = 0; i < lighthouseCount; i++) {
+        const side = i === 0 ? -1 : 1; // 양쪽에 하나씩 균형있게
+        const x = side * (45 + Math.random() * 15);
+        const z = 200 + Math.random() * (roadLength - 400);
+        createLighthouse(x, z);
+    }
+
+}
+
+function createParasolSet(x, z) {
+    // 파라솔 생성
+    const parasol = new THREE.Group();
+    
+    // 파라솔 기둥
+    const poleGeometry = new THREE.CylinderGeometry(0.05, 0.05, 2, 8);
+    const poleMaterial = new THREE.MeshStandardMaterial({ color: 0xC0C0C0 });
+    const pole = new THREE.Mesh(poleGeometry, poleMaterial);
+    pole.position.set(0, 1, 0);
+    pole.castShadow = false;
+    parasol.add(pole);
+    
+// 파라솔 천 - 아래로 경사진 모양
+const umbrellaGeometry = new THREE.ConeGeometry(1.5, 0.8, 16, 1, true);
+
+// 캔버스를 사용하여 스트라이프 패턴 텍스처 생성
+const canvas = document.createElement('canvas');
+const context = canvas.getContext('2d');
+canvas.width = 256;
+canvas.height = 256;
+
+// 랜덤 스트라이프 색상 선택
+const baseColors = [
+    [0xFF5555, 0xFFFFFF], // 빨강과 흰색
+    [0x3366CC, 0xFFFFFF], // 파랑과 흰색
+    [0xFF9900, 0xFFFFFF], // 주황과 흰색
+    [0x009933, 0xFFFFFF], // 녹색과 흰색
+    [0xFF3399, 0xFFFFFF], // 핑크와 흰색
+    [0xFFCC00, 0xFF5500]  // 노랑과 주황
+];
+
+const colorPair = baseColors[Math.floor(Math.random() * baseColors.length)];
+const color1 = '#' + colorPair[0].toString(16).padStart(6, '0');
+const color2 = '#' + colorPair[1].toString(16).padStart(6, '0');
+
+// 스트라이프 개수
+const stripes = 12;
+const stripeHeight = canvas.height / stripes;
+
+// 스트라이프 패턴 그리기
+for (let i = 0; i < stripes; i++) {
+    context.fillStyle = i % 2 === 0 ? color1 : color2;
+    context.fillRect(0, i * stripeHeight, canvas.width, stripeHeight);
+}
+
+// 텍스처 생성
+const texture = new THREE.CanvasTexture(canvas);
+texture.wrapS = THREE.RepeatWrapping;
+texture.wrapT = THREE.RepeatWrapping;
+texture.repeat.set(1, 1);
+
+const umbrellaMaterial = new THREE.MeshStandardMaterial({ 
+    map: texture,
+    side: THREE.DoubleSide 
+});
+
+const umbrella = new THREE.Mesh(umbrellaGeometry, umbrellaMaterial);
+umbrella.position.set(0, 2.1, 0);
+umbrella.castShadow = false;
+parasol.add(umbrella);
+
+// 파라솔 꼭대기에 작은 구를 추가하여 더 완성된 모양 만들기
+const topBallGeometry = new THREE.SphereGeometry(0.1, 8, 8);
+const topBallMaterial = new THREE.MeshStandardMaterial({ color: 0xC0C0C0 });
+const topBall = new THREE.Mesh(topBallGeometry, topBallMaterial);
+topBall.position.set(0, 1.7, 0);
+parasol.add(topBall);
+    
+    // 비치체어 추가 (1-2개)
+    const chairCount = Math.random() > 0.5 ? 1 : 2;
+    
+    for (let i = 0; i < chairCount; i++) {
+        const chairOffsetX = (i === 0) ? -0.8 : 0.8;
+        createBeachChair(parasol, chairOffsetX);
+    }
+    
+    parasol.position.set(x, 0, z);
+    scene.add(parasol);
+}
+
+function createBeachChair(parentGroup, offsetX) {
+    const chair = new THREE.Group();
+    
+    // 의자 색상 선택 (밝은색)
+    const colors = [0xFF8888, 0x88FF88, 0x8888FF, 0xFFFF88, 0xFF88FF, 0x88FFFF];
+    const colorIndex = Math.floor(Math.random() * colors.length);
+    const chairColor = colors[colorIndex];
+    
+    // 의자 바닥
+    const seatGeometry = new THREE.BoxGeometry(0.8, 0.05, 1.8);
+    const seatMaterial = new THREE.MeshStandardMaterial({ color: chairColor });
+    const seat = new THREE.Mesh(seatGeometry, seatMaterial);
+    seat.position.set(0, 0.3, 0);
+    seat.rotation.x = Math.PI * 0.05;
+    chair.add(seat);
+    
+    // 의자 등받이
+    const backGeometry = new THREE.BoxGeometry(0.8, 0.05, 1);
+    const backMaterial = new THREE.MeshStandardMaterial({ color: chairColor });
+    const back = new THREE.Mesh(backGeometry, backMaterial);
+    back.position.set(0, 0.7, -0.4);
+    back.rotation.x = Math.PI * 0.3;
+    chair.add(back);
+    
+    // 의자 다리
+    const legGeometry = new THREE.BoxGeometry(0.05, 0.3, 0.05);
+    const legMaterial = new THREE.MeshStandardMaterial({ color: 0xAAAAAA });
+    
+    // 4개의 다리
+    const legPositions = [
+        [-0.35, 0.15, 0.8],
+        [0.35, 0.15, 0.8],
+        [-0.35, 0.15, -0.8],
+        [0.35, 0.15, -0.8]
+    ];
+    
+    legPositions.forEach(pos => {
+        const leg = new THREE.Mesh(legGeometry, legMaterial);
+        leg.position.set(...pos);
+        chair.add(leg);
+    });
+    
+    chair.castShadow = false;
+    chair.position.set(offsetX, 0, 0);
+    
+    parentGroup.add(chair);
+}
+
+function createBeachBall(x, z) {
+    // 비치볼 생성
+    const ballGeometry = new THREE.SphereGeometry(0.4, 16, 16);
+    
+    // 비치볼 텍스처 생성
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+    canvas.width = 128;
+    canvas.height = 128;
+    
+    // 다양한 색상의 비치볼 패턴
+    context.fillStyle = '#FFFFFF';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    
+    const segments = 6;
+    const angleStep = Math.PI * 2 / segments;
+    
+    const colors = ['#FF0000', '#00FF00', '#0000FF', '#FFFF00', '#FF00FF', '#00FFFF'];
+    
+    for (let i = 0; i < segments; i++) {
+        context.beginPath();
+        context.moveTo(canvas.width / 2, canvas.height / 2);
+        context.arc(
+            canvas.width / 2, 
+            canvas.height / 2, 
+            canvas.width / 2, 
+            i * angleStep, 
+            (i + 1) * angleStep
+        );
+        context.closePath();
+        context.fillStyle = colors[i % colors.length];
+        context.fill();
+    }
+    
+    const texture = new THREE.CanvasTexture(canvas);
+    const ballMaterial = new THREE.MeshStandardMaterial({ map: texture });
+    const ball = new THREE.Mesh(ballGeometry, ballMaterial);
+    
+    // 약간 기울어진 위치로 배치
+    ball.position.set(x, 0.3, z);
+    ball.rotation.set(
+        Math.random() * Math.PI, 
+        Math.random() * Math.PI, 
+        Math.random() * Math.PI
+    );
+    ball.castShadow = true;
+    
+    scene.add(ball);
+}
+
+function createSandCastle(x, z) {
+    const castle = new THREE.Group();
+    
+    // 메인 탑
+    const mainTowerGeometry = new THREE.CylinderGeometry(0.4, 0.5, 0.8, 8);
+    const sandMaterial = new THREE.MeshStandardMaterial({ 
+        color: 0xE6C88A,
+        roughness: 0.9
+    });
+    const mainTower = new THREE.Mesh(mainTowerGeometry, sandMaterial);
+    mainTower.position.set(0, 0.4, 0);
+    castle.add(mainTower);
+    
+    // 탑 꼭대기
+    const topGeometry = new THREE.ConeGeometry(0.4, 0.4, 8);
+    const top = new THREE.Mesh(topGeometry, sandMaterial);
+    top.position.set(0, 0.8, 0);
+    castle.add(top);
+    
+    // 작은 탑들 (4개)
+    const smallTowerPositions = [
+        [-0.5, 0.25, -0.5],
+        [0.5, 0.25, -0.5],
+        [-0.5, 0.25, 0.5],
+        [0.5, 0.25, 0.5]
+    ];
+    
+    smallTowerPositions.forEach(pos => {
+        const towerGeometry = new THREE.CylinderGeometry(0.15, 0.2, 0.5, 8);
+        const tower = new THREE.Mesh(towerGeometry, sandMaterial);
+        tower.position.set(...pos);
+        
+        const smallTop = new THREE.Mesh(
+            new THREE.ConeGeometry(0.15, 0.2, 8),
+            sandMaterial
+        );
+        smallTop.position.set(pos[0], pos[1] + 0.35, pos[2]);
+        
+        castle.add(tower);
+        castle.add(smallTop);
+    });
+    
+    // 바닥 영역
+    const baseGeometry = new THREE.CylinderGeometry(1.2, 1.2, 0.2, 8);
+    const base = new THREE.Mesh(baseGeometry, sandMaterial);
+    base.position.set(0, 0.1, 0);
+    castle.add(base);
+    
+    // 무작위 회전
+    castle.rotation.y = Math.random() * Math.PI * 2;
+    
+    castle.position.set(x, 0, z);
+    castle.castShadow = true;
+    
+    scene.add(castle);
+}
+
+// 10. 등대 생성 함수
+function createLighthouse(x, z) {
+    const lighthouse = new THREE.Group();
+    
+    // 등대 기본 타워
+    const towerHeight = 10; 
+    const towerRadius = 1.2; 
+    const towerGeometry = new THREE.CylinderGeometry(towerRadius * 0.8, towerRadius, towerHeight, 10); // 위쪽을 더 가늘게
+    const towerMaterial = new THREE.MeshLambertMaterial({ color: 0xFFFFFF });
+    const tower = new THREE.Mesh(towerGeometry, towerMaterial);
+    
+    // 빨간 줄무늬 추가
+    const stripeCount = 2;
+    const stripeHeight = towerHeight / 5;
+    
+    for (let i = 0; i < stripeCount; i++) {
+        const stripeGeometry = new THREE.CylinderGeometry(
+            towerRadius * 0.8 + 0.01, 
+            towerRadius * 0.85 + 0.01,
+            stripeHeight, 
+            10
+        );
+        const stripeMaterial = new THREE.MeshLambertMaterial({ color: 0xFF0000 });
+        const stripe = new THREE.Mesh(stripeGeometry, stripeMaterial);
+        
+        // 줄무늬 위치 조정 - 상단에 가깝게
+        stripe.position.y = towerHeight / 6 + (i * towerHeight / 3);
+        
+        tower.add(stripe);
+    }
+    
+    // 등대 상단 부분 (등실)
+    const lanternGeometry = new THREE.CylinderGeometry(towerRadius * 1.3, towerRadius * 0.8, towerHeight / 10, 10);
+    const lanternMaterial = new THREE.MeshLambertMaterial({ color: 0x444444 });
+    const lantern = new THREE.Mesh(lanternGeometry, lanternMaterial);
+    lantern.position.y = towerHeight / 2 + towerHeight / 20;
+    lighthouse.add(lantern);
+    
+    // 창문 추가 (등실 주변에 창문 패턴)
+    const windowCount = 6;
+    const windowRadius = 0.2;
+    const windowGeometry = new THREE.BoxGeometry(windowRadius, towerHeight / 18, windowRadius);
+    const windowMaterial = new THREE.MeshBasicMaterial({ color: 0xFFFF99, transparent: true, opacity: 0.8 });
+    
+    for (let i = 0; i < windowCount; i++) {
+        const angle = (i / windowCount) * Math.PI * 2;
+        const windowMesh = new THREE.Mesh(windowGeometry, windowMaterial);
+        const windowX = Math.cos(angle) * (towerRadius * 1.3);
+        const windowZ = Math.sin(angle) * (towerRadius * 1.3);
+        windowMesh.position.set(windowX, towerHeight / 2 + towerHeight / 20, windowZ);
+        lighthouse.add(windowMesh);
+    }
+    
+    // 등대 지붕 
+    const roofGeometry = new THREE.CylinderGeometry(towerRadius * 0.4, towerRadius * 1.3, towerHeight / 15, 10);
+    const roofMaterial = new THREE.MeshLambertMaterial({ color: 0x333333 });
+    const roof = new THREE.Mesh(roofGeometry, roofMaterial);
+    roof.position.y = towerHeight / 2 + towerHeight / 10;
+    lighthouse.add(roof);
+    
+    // 등대 꼭대기 부분 - 작은 돔 형태
+    const domeGeometry = new THREE.SphereGeometry(towerRadius * 0.5, 8, 8);
+    const domeMaterial = new THREE.MeshLambertMaterial({ color: 0x999999 });
+    const dome = new THREE.Mesh(domeGeometry, domeMaterial);
+    dome.position.y = towerHeight / 2 + towerHeight / 7;
+    lighthouse.add(dome);
+    
+    // 등대 기초부 (넓은 원통형 기반)
+    const baseGeometry = new THREE.CylinderGeometry(towerRadius * 1.6, towerRadius * 1.6, towerHeight / 12, 10);
+    const baseMaterial = new THREE.MeshLambertMaterial({ color: 0x888888 });
+    const base = new THREE.Mesh(baseGeometry, baseMaterial);
+    base.position.y = -towerHeight / 2 - towerHeight / 24;
+    lighthouse.add(base);
+    
+    // 등대 기초 밑 부분 (더 넓고 낮은 기반)
+    const groundGeometry = new THREE.CylinderGeometry(towerRadius * 2.2, towerRadius * 2.2, towerHeight / 20, 10);
+    const groundMaterial = new THREE.MeshLambertMaterial({ color: 0x777777 });
+    const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+    ground.position.y = -towerHeight / 2 - towerHeight / 12;
+    lighthouse.add(ground);
+    
+    // 등대 빛 효과 (약간 깜빡이는 효과 적용)
+    const lightGeometry = new THREE.SphereGeometry(towerRadius * 0.3, 8, 8);
+    const lightMaterial = new THREE.MeshBasicMaterial({ 
+        color: 0xFFFF99,
+        transparent: true,
+        opacity: 0.7
+    });
+    const light = new THREE.Mesh(lightGeometry, lightMaterial);
+    light.position.y = towerHeight / 2 + towerHeight / 7;
+    lighthouse.add(light);
+    
+    // 깜빡이는 빛 효과 애니메이션
+    const animateLight = () => {
+        if (light) {
+            // 랜덤한 깜빡임 효과
+            const flicker = 0.6 + Math.random() * 0.4;
+            light.material.opacity = 0.5 + Math.sin(Date.now() * 0.003) * 0.3 * flicker;
+            light.scale.set(flicker, flicker, flicker);
+            
+            requestAnimationFrame(animateLight);
+        }
+    };
+    requestAnimationFrame(animateLight);
+    
+    // 타워 메시 위치 조정
+    tower.position.y = 0;
+    lighthouse.add(tower);
+    
+    // 등대 전체 위치 조정
+    lighthouse.position.set(x, towerHeight / 2, z);
+    
+    // 그림자 비활성화로 성능 최적화 - 등대는 멀리 있어 그림자가 크게 중요하지 않음
+    lighthouse.traverse(child => {
+        if (child.isMesh) {
+            child.castShadow = false;
+            child.receiveShadow = false;
+        }
+    });
+    
+    scene.add(lighthouse);
+    
+    return lighthouse;
+}
+
+        function handleKeyDown(event) {
+    if (keys.hasOwnProperty(event.key)) {
+        // 키가 눌리지 않은 상태에서 처음 눌렸을 때만 소리 재생
+        if (!keys[event.key]) {
+            // 방향키를 누를 때 소리 재생 (차선 변경)
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                const now = Date.now();
+                if (now - lastLaneChangeTime > 300) { // 300ms 쿨다운
+                    playSound(carLaneChangeSound);
+                    lastLaneChangeTime = now;
+                }
+            }
+        }
+        
+        keys[event.key] = true;
+    }
+}
+
+        function handleKeyUp(event) {
+            if (keys.hasOwnProperty(event.key)) {
+                keys[event.key] = false;
+            }
+        }
+
+        function updateYellowCardDisplay() {
+            // 옐로 카드 UI 업데이트
+            const card1 = document.getElementById('card1');
+            const card2 = document.getElementById('card2');
+            
+            if (yellowCards >= 1) {
+                card1.classList.add('active');
+            } else {
+                card1.classList.remove('active');
+            }
+            
+            if (yellowCards >= 2) {
+                card2.classList.add('active');
+            } else {
+                card2.classList.remove('active');
+            }
+        }
+
+function startCarBlinking() {
+    carBlinking = true;
+    blinkStartTime = Date.now();
+    blinkCount = 0;
+}
+
+function clearSignposts() {
+    // 이전 이정표 오브젝트 제거
+    scene.children = scene.children.filter(child => {
+        // 필터링 전 child가 유효하고 geometry 속성이 있는지 확인
+        if (!child || !child.geometry) return true;
+        
+        // 이정표는 BoxGeometry(기둥과 판)로 만들어졌고, 특정 위치에 있음
+        if (child.geometry.type === 'BoxGeometry' && 
+            (child.position.x === -3 || child.position.x === 3 || 
+             child.position.x === -4 || child.position.x === 4 || 
+             child.position.x === -2 || child.position.x === 2)) {
+            return false; // 이정표 관련 오브젝트 제거
+        }
+        
+        // 도로 텍스트는 PlaneGeometry이고 높이가 0.05인 위치에 있음 (0.03이 아니라 0.05)
+        if (child.geometry.type === 'PlaneGeometry' && 
+            (Math.abs(child.position.y - 0.05) < 0.01) &&
+            (Math.abs(child.position.x) === 1.5)) {
+            return false; // 도로 텍스트 제거
+        }
+        
+        // 결승선과 관련된 오브젝트도 제거
+        if ((child.geometry.type === 'PlaneGeometry' && Math.abs(child.position.y - 0.02) < 0.01) ||
+            (child.geometry.type === 'TextGeometry')) {
+            return false;
+        }
+        
+        return true; // 다른 오브젝트는 유지
+    });
+    
+    // 이정표 배열 초기화
+    signposts = [];
+}
+
+function checkSignposts() {
+    // 이정표 체크 (차량 앞부분이 이정표를 통과했는지)
+    signposts.forEach(signpost => {
+        if (!signpost.passed && car.position.z > signpost.z) {
+            signpost.passed = true;
+            
+            // 차량이 어느 차선에 위치하는지 확인
+            const inLeftLane = car.position.x <= 0;
+            const currentLane = inLeftLane ? 'left' : 'right';
+            
+            // 현재 차선의 이정표인 경우에만 처리
+            if (signpost.position === currentLane) {
+                // 현재 경맥 이름 가져오기
+                const currentMeridian = currentMeridianOrder[currentMeridianIndex];
+                
+// 정격/승격 선택 단계
+if (signpost.step === '선택') {
+    selectedMode = signpost.mode;
+    currentStep = 1; // 다음은 보 단계
+    
+    // 선택한 모드(정격/승격) 기록
+    meridianModeChoices[currentMeridianIndex] = selectedMode;
+    
+    // 플레이어 선택 기록
+    // 경맥을 위한 추적 객체 초기화
+    wrongChoices[currentMeridian] = {
+        mode: selectedMode,
+        wrongSteps: [] // 틀린 단계들을 저장할 배열
+    };
+    
+    // 3, 6, 9번째 경맥에서 정격/승격 선택 직후 아이템 생성 조건 체크
+    if (currentMeridianIndex === 2 || currentMeridianIndex === 5 || currentMeridianIndex === 8) {
+        // 해당 그룹의 이전 경맥들과 현재 경맥의 선택을 확인
+        const groupIndex = Math.floor(currentMeridianIndex / 3);
+        const startIdx = groupIndex * 3;
+        checkAndCreateSpeedBoostItem(startIdx);
+    }
+}
+                // 보 단계
+                else if (signpost.step === '보') {
+                    if (signpost.mode === selectedMode) {
+                        // 올바른 보 혈자리 통과
+                        currentStep = 2; // 다음은 사 단계                       
+                    } else {
+                        // 잘못된 보 혈자리 통과 - 틀린 단계 기록
+                        // 경맥의 틀린 단계들 목록에 '보' 추가
+                        if (wrongChoices[currentMeridian] && 
+                            !wrongChoices[currentMeridian].wrongSteps.includes('보')) {
+                            wrongChoices[currentMeridian].wrongSteps.push('보');
+                        }
+                        
+                        // 옐로 카드 처리 (이전과 동일)
+                        if (!meridianYellowCards.has(currentMeridian)) {
+                            yellowCards++;
+                            meridianYellowCards.add(currentMeridian);
+                            updateYellowCardDisplay();
+                            
+                            // 첫 번째 틀린 경우에만 효과음 재생
+                            if (yellowCards === 1) {
+                                playSound(wrongChoiceSound);
+                                startCarBlinking();
+                                speed = 20; // 속도 초기화
+                            }
+                            
+                            // 두 번째 틀림일 경우 바로 게임 오버
+                            if (yellowCards >= 2) {
+                                endGame(false);
+                            }
+                        }
+                        
+                        // 잘못된 선택을 한 경맥으로 표시
+                        meridianWrongChoice.add(currentMeridian);
+                        
+                        currentStep = 2; // 다음은 사 단계
+                        document.getElementById('nextStep').textContent = '사 혈자리';
+                    }
+                }
+// 사 단계
+else if (signpost.step === '사') {
+    // 플래그 변수 추가: 게임 오버 발생했는지 추적
+    let gameOverOccurred = false;
+    
+    if (signpost.mode === selectedMode) {
+        // 올바른 사 혈자리 통과
+    } else {
+        // 잘못된 사 혈자리 통과 - 틀린 단계 기록
+        // 경맥의 틀린 단계들 목록에 '사' 추가
+        if (wrongChoices[currentMeridian] && 
+            !wrongChoices[currentMeridian].wrongSteps.includes('사')) {
+            wrongChoices[currentMeridian].wrongSteps.push('사');
+        }
+        
+        // 옐로 카드 처리 (이전과 동일)
+        if (!meridianYellowCards.has(currentMeridian)) {
+            yellowCards++;
+            meridianYellowCards.add(currentMeridian);
+            updateYellowCardDisplay();
+            
+            // 첫 번째 틀린 경우에만 효과음 재생
+            if (yellowCards === 1) {
+                playSound(wrongChoiceSound);
+                startCarBlinking();
+                speed = 20; // 속도 초기화
+            }
+            
+            // 두 번째 틀림일 경우 바로 게임 오버
+            if (yellowCards >= 2) {
+                gameOverOccurred = true; // 게임 오버 플래그 설정
+                endGame(false);
+            }
+        }
+        
+        // 잘못된 선택을 한 경맥으로 표시
+        meridianWrongChoice.add(currentMeridian);
+    }
+    
+    // 다음 경맥으로 이동
+    currentMeridianIndex++;
+    
+    // 경맥을 통과했으므로 완료한 경맥 수 증가
+    completedMeridians = currentMeridianIndex;
+    
+    currentStep = 0; // 다시 정격/승격 선택으로
+    selectedMode = ''; // 모드 초기화
+    
+    // 경맥 완료 시 속도 증가
+    if (!meridianWrongChoice.has(currentMeridian)) {
+        speed += 2; // 경맥 완료할 때마다 속도 2km/h 증가
+    }
+}
+            }
+        }
+    });
+    
+    // 결승선 체크 (변경 없음)
+    if (!gameOver && !finishReached && !isBraking && finishLinePosition > 0) {
+        if (car.position.z >= finishLinePosition - 0.5) {
+            console.log(`결승선 통과: 차량 위치 ${car.position.z.toFixed(2)}, 결승선 위치 ${finishLinePosition}`);
+            finishReached = true;
+            isBraking = true;
+            brakeStartTime = Date.now();
+            originalSpeed = speed;
+        }
+    }
+}
+
+function endGame(success) {
+    gameOver = true;
+    // 게임 종료 시간 기록
+    gameEndTime = Date.now();
+    
+    // 배경음악 중지
+    bgMusic.pause();
+    
+    // 게임 종료 사운드 재생
+    if (success) {
+        playSound(gameWinSound);
+        document.getElementById('gameOver').textContent = '게임 클리어!';
+        document.getElementById('gameOver').style.color = 'green';
+        // 성공 시 모든 경맥을 통과한 것으로 간주
+        completedMeridians = meridianOrder.length;
+    } else {
+        playSound(gameOverSound);
+        document.getElementById('gameOver').textContent = '게임 오버!';
+        document.getElementById('gameOver').style.color = 'red';
+        
+        // 실패 시 탈락한 경맥을 제외하고 통과한 경맥 수 계산
+        // 현재 진행 중인 경맥은 제외
+        completedMeridians = currentMeridianIndex;
+        
+        // 현재 경맥에서 옐로카드를 받았다면 완료한 경맥 수에서 제외
+        if (currentMeridianIndex > 0 && 
+            meridianYellowCards.has(meridianOrder[currentMeridianIndex-1])) {
+            completedMeridians--;
+        }
+    }
+            
+    // 게임 종료 메시지 표시
+    if (success) {
+        document.getElementById('gameOver').textContent = '게임 클리어!';
+        document.getElementById('gameOver').style.color = 'green';
+    } else {
+        document.getElementById('gameOver').textContent = '게임 오버!';
+        document.getElementById('gameOver').style.color = 'red';
+    }
+            
+    document.getElementById('gameOver').style.display = 'block';
+            
+    // 잠시 후 결과 카드 표시
+    setTimeout(showResultCard, 2000);
+}
+
+function showResultCard() {
+    const resultList = document.getElementById('resultList');
+    resultList.innerHTML = '';  // 기존 내용 초기화
+    
+    // 결과 카드의 제목 변경
+    document.querySelector('#resultCard h2').textContent = '게임 결과';
+    
+    // 소요시간 계산 (초 단위)
+    const elapsedTimeSeconds = Math.floor((gameEndTime - gameStartTime) / 1000);
+    const minutes = Math.floor(elapsedTimeSeconds / 60);
+    const seconds = elapsedTimeSeconds % 60;
+    const timeString = `${minutes}분 ${seconds}초`;
+    
+// 통과한 경맥 수 계산 - 올바르게 통과한 경맥만 세기 (현재 게임 순서 기준)
+let successfullyCompletedMeridians = 0;
+
+for (let i = 0; i < currentMeridianOrder.length; i++) {
+    const meridian = currentMeridianOrder[i];
+    
+    // 현재 진행 중인 경맥보다 이전 경맥만 고려
+    if (i >= currentMeridianIndex) {
+        break;
+    }
+    
+    // 옐로카드를 받지 않은 경맥만 카운트
+    if (!meridianYellowCards.has(meridian)) {
+        successfullyCompletedMeridians++;
+    }
+}
+
+// 소요시간과 통과한 경맥 수 표시 (현재 게임 순서 기준)
+const statLi = document.createElement('li');
+statLi.innerHTML = `<strong>소요 시간:</strong> ${timeString}<br><strong>맞힌 경맥:</strong> ${successfullyCompletedMeridians}/${currentMeridianOrder.length}`;
+    statLi.style.marginBottom = '20px';
+    statLi.style.padding = '10px';
+    statLi.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+    statLi.style.borderRadius = '5px';
+    resultList.appendChild(statLi);
+    
+    // 정답 확인 제목 추가
+    const headerLi = document.createElement('li');
+    headerLi.innerHTML = '<strong>[정답 확인]</strong>';
+    headerLi.style.fontSize = '20px';
+    headerLi.style.marginTop = '10px';
+    headerLi.style.marginBottom = '10px';
+    resultList.appendChild(headerLi);
+    
+    if (yellowCards === 0) {
+        // 틀린 경맥이 없으면
+        const li = document.createElement('li');
+        li.textContent = '모든 경맥을 올바르게 통과했습니다!';
+        resultList.appendChild(li);
+    } else {
+        // 틀린 경맥에 대한 상세 정보만 표시
+        Array.from(meridianYellowCards).forEach(meridian => {
+            const li = document.createElement('li');
+            
+            // 틀린 경맥의 정격/승격 정보 가져오기
+            const meridianData = saamData[meridian];
+            
+            // 플레이어의 선택 정보 가져오기 (wrongChoices에서)
+            const wrongChoice = wrongChoices[meridian];
+            
+            // 선택한 모드와 틀린 단계들 가져오기
+            const selectedMode = wrongChoice ? wrongChoice.mode : '정격';
+            const wrongSteps = wrongChoice ? wrongChoice.wrongSteps || [] : [];
+            
+            console.log(`${meridian} - 모드: ${selectedMode}, 틀린 단계: ${wrongSteps.join(', ')}`) // 디버깅용
+            
+            // 정격과 승격 정보 준비
+            let jeonggyeokBoHtml = meridianData['정격']['보'].join(' ');
+            let jeonggyeokSaHtml = meridianData['정격']['사'].join(' ');
+            let seunggyeokBoHtml = meridianData['승격']['보'].join(' ');
+            let seunggyeokSaHtml = meridianData['승격']['사'].join(' ');
+            
+            // 플레이어가 올바르게 선택했어야 하는 정보를 파란색으로 강조
+            // 틀린 모든 단계에 대해 파란색으로 표시
+            if (selectedMode === '정격' && wrongSteps.includes('보')) {
+                jeonggyeokBoHtml = `<span style="color:#00BFFF;font-weight:bold">${jeonggyeokBoHtml}</span>`;
+            }
+            if (selectedMode === '정격' && wrongSteps.includes('사')) {
+                jeonggyeokSaHtml = `<span style="color:#00BFFF;font-weight:bold">${jeonggyeokSaHtml}</span>`;
+            }
+            if (selectedMode === '승격' && wrongSteps.includes('보')) {
+                seunggyeokBoHtml = `<span style="color:#00BFFF;font-weight:bold">${seunggyeokBoHtml}</span>`;
+            }
+            if (selectedMode === '승격' && wrongSteps.includes('사')) {
+                seunggyeokSaHtml = `<span style="color:#00BFFF;font-weight:bold">${seunggyeokSaHtml}</span>`;
+            }
+            
+            // 정보 표시 (각 경맥마다 정격과 승격 정보만 표시)
+            // 밑줄 제거: jeonggyeokStyle과 seunggyeokStyle 삭제
+            li.innerHTML = `<strong>${meridian}</strong><br>` +
+                           `정격: ${jeonggyeokBoHtml} 보 / ${jeonggyeokSaHtml} 사<br>` +
+                           `승격: ${seunggyeokBoHtml} 보 / ${seunggyeokSaHtml} 사`;
+            
+            li.style.marginBottom = '20px';
+            resultList.appendChild(li);
+        });
+    }
+    
+    // 결과 카드 표시
+    document.getElementById('resultCard').style.display = 'block';
+    document.getElementById('gameOver').style.display = 'none';
+    
+    // 재시작 버튼에 이벤트 리스너 추가
+    document.getElementById('restartBtn').addEventListener('click', startGame);
+}
+
+function startGame() {
+    // 게임 시작 화면 숨기기
+    document.getElementById('startScreen').style.display = 'none';
+    
+    // 결과 카드 숨기기
+    document.getElementById('resultCard').style.display = 'none';
+    
+    // 배경음악 재생 - 개선된 방법
+if (soundEnabled) {
+    bgMusic.volume = 0.4;
+    // 음악을 명확하게 새로 설정
+    bgMusic.src = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3?" + new Date().getTime();
+    bgMusic.loop = true;
+    
+    // 사용자 상호작용으로 간주되는 이 함수 내에서 재생 시도
+    const playPromise = bgMusic.play();
+    
+    if (playPromise !== undefined) {
+        playPromise.catch(e => {
+            console.error("배경음악 재생 실패:", e);
+            // 사용자 상호작용 후 다시 시도
+            document.addEventListener('click', function playOnce() {
+                bgMusic.play().catch(err => console.error("두 번째 시도 실패:", err));
+                document.removeEventListener('click', playOnce);
+            }, { once: true });
+        });
+    }
+}
+    
+    // 결과 카드 숨기기
+    document.getElementById('resultCard').style.display = 'none';
+
+    // 게임 변수 초기화
+    gameStarted = true;
+    gameOver = false;
+    finishReached = false;
+    isBraking = false;
+    brakeStartTime = 0;
+    originalSpeed = 0;
+    speed = 20; // 초기 속도
+    car.position.z = -20;
+    car.position.x = -1.5; // 왼쪽 차선에서 시작
+    carPosition = 0;
+    yellowCards = 0;
+    meridianYellowCards.clear();
+    meridianWrongChoice.clear(); // 추가된 부분: 잘못된 선택 추적 변수 초기화
+    wrongChoiceDetails = {};
+    wrongChoices = {}; // 새 변수 초기화
+// 속도 부스트 초기화
+speedBoostActive = false;
+speedBoostStartTime = 0;
+
+    // 추가 변수 초기화
+    playerChoices = {};
+    wrongChoiceDetails = {};
+
+// 게임 시간 및 경맥 카운터 초기화
+    gameStartTime = Date.now();
+    gameEndTime = 0;
+    completedMeridians = 0;
+
+// 속도 증가 아이템 초기화
+speedBoostItems.forEach(item => {
+    if (item.mesh) {
+        // 애니메이션 중지
+        if (item.mesh.userData.animationId) {
+            cancelAnimationFrame(item.mesh.userData.animationId);
+            item.mesh.userData.animationId = null;
+        }
+        
+        // 아이템 비활성화
+        item.mesh.position.y = -1000;
+        item.mesh.userData.active = false;
+    }
+});
+speedBoostItems = [];
+
+// 아이템 풀이 생성되지 않았다면 초기화
+if (boostItemPool.length === 0) {
+    initBoostItemPool();
+}
+meridianModeChoices = [];
+
+    // 바늘 각도 초기화
+    currentNeedleAngle = 0;
+    targetNeedleAngle = 0;
+  
+    // 깜빡임 변수 초기화
+    carBlinking = false;
+    blinkStartTime = 0;
+    blinkCount = 0;
+
+    // 추가: 감속 변수 초기화
+    isBraking = false;
+    brakeStartTime = 0;
+    originalSpeed = 0;
+    brakeDuration = 1000;
+// 사운드 관련 타이머 초기화
+    lastLaneChangeTime = 0;
+    lastSignpostTime = 0;
+   
+    
+// 경맥 순서 설정 (랜덤 모드 여부에 따라)
+    if (isRandomMode) {
+        currentMeridianOrder = [...meridianOrder].sort(() => Math.random() - 0.5);
+        console.log('랜덤 모드: 경맥 순서 =', currentMeridianOrder);
+    } else {
+        currentMeridianOrder = [...meridianOrder];
+        console.log('일반 모드: 경맥 순서 =', currentMeridianOrder);
+    }
+    
+    // 현재 게임 진행 상태 초기화
+    currentMeridianIndex = 0;
+    currentStep = 0;
+    selectedMode = '';
+    
+    // 씬 초기화 (이전 이정표 제거)
+    clearSignposts();
+    
+    // 이정표 생성 및 결승선 위치 저장
+    finishLinePosition = createSignposts();
+    console.log(`게임 시작: 결승선 위치 = ${finishLinePosition}`);
+
+document.getElementById('gameInfo').style.display = 'none';
+    
+    // 옐로 카드 UI 초기화
+    updateYellowCardDisplay();
+    
+    // 게임 오버 메시지 숨기기
+    document.getElementById('gameOver').style.display = 'none';
+    
+    // 게임 루프 시작
+    if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+    }
+    animate();
+}
+       function updateGame() {
+    if (!gameStarted || gameOver) return;
+    
+// 차선 변경
+if (keys.ArrowLeft) {
+    carPosition += 0.03; // 왼쪽 키를 누르면 오른쪽으로 이동
+    // 차선 변경 소리 재생 (쿨다운으로 너무 자주 재생되지 않도록)
+    const now = Date.now();
+    if (now - lastLaneChangeTime > 300) { // 300ms 쿨다운
+        playSound(carLaneChangeSound);
+        lastLaneChangeTime = now;
+    }
+}
+if (keys.ArrowRight) {
+    carPosition -= 0.03; // 오른쪽 키를 누르면 왼쪽으로 이동
+    // 차선 변경 소리 재생 (쿨다운으로 너무 자주 재생되지 않도록)
+    const now = Date.now();
+    if (now - lastLaneChangeTime > 300) { // 300ms 쿨다운
+        playSound(carLaneChangeSound);
+        lastLaneChangeTime = now;
+    }
+}
+    
+    // 차선 범위 제한
+    carPosition = Math.max(0, Math.min(1, carPosition));
+    
+    // 차 위치 업데이트
+    car.position.x = -1.5 + carPosition * 3;
+    
+// 결승선 통과 후 감속 처리
+if (isBraking) {
+    const elapsedTime = Date.now() - brakeStartTime;
+    
+    if (elapsedTime < brakeDuration) {
+        // 2초 동안 선형적으로 감속 (originalSpeed에서 0까지)
+        const decelerationRatio = 1 - (elapsedTime / brakeDuration);
+        speed = originalSpeed * decelerationRatio;
+        // 디버깅 로그
+        if (elapsedTime % 500 < 20) { // 500ms마다 로그
+            console.log(`감속 중: ${Math.floor(speed)} km/h`);
+        }
+    } else {
+        // 감속 완료, 속도 0으로 설정
+        speed = 0;
+        isBraking = false;
+        console.log("감속 완료: 차량 정지");
+        
+        // 차가 완전히 정지한 후 게임 종료
+        if (!gameOver) {
+            console.log("게임 클리어 표시 준비");
+            setTimeout(() => {
+                console.log("게임 클리어!");
+                endGame(true);
+            }, 500); // 0.5초 후 게임 종료 메시지 표시
+        }
+    }
+}
+    
+    // 차 이동 (속도에 따라)
+    car.position.z += speed * 0.01;
+
+// 속도 부스트 시간 체크
+if (speedBoostActive) {
+    const boostElapsedTime = Date.now() - speedBoostStartTime;
+    
+    if (boostElapsedTime >= speedBoostDuration) {
+        // 부스트 종료 - 현재 속도에서 부스트 효과만 제거
+        speedBoostActive = false;
+        
+        // 현재 속도가 최소 속도(20)보다 크거나 같은 경우에만 부스트 효과 제거
+        if (speed >= 20 + speedBoostAmount) {
+            speed -= speedBoostAmount; // 부스트로 증가한 만큼만 감소
+        } else {
+            // 이미 20km/h 이하로 떨어진 경우는 최소 20km/h 유지
+            speed = Math.max(20, speed - speedBoostAmount);
+        }
+        
+        console.log("속도 부스트 종료, 최종 속도: " + speed);
+    }
+}
+
+if (carWheels.length > 0) {
+    // 차량 속도에 비례하여 바퀴 회전 속도 결정
+    // 속도가 0이면 회전 안함, 50km/h일 때 적당한 회전 속도가 되도록 조정
+    const rotationSpeed = speed * 0.01;
+    
+    carWheels.forEach(wheel => {
+        // x축 기준으로 바퀴 회전 (바퀴는 z축으로 90도 회전된 상태)
+        wheel.rotation.x -= rotationSpeed; // x축으로 회전하고 방향을 뒤집음 (-)
+    });
+}
+    
+    // 자동차 깜빡임 처리
+    if (carBlinking) {
+        const elapsedTime = Date.now() - blinkStartTime;
+        const blinkInterval = 150; // 깜빡임 간격 (0.15초)
+        
+        // 총 깜빡임 시간(1초) 내에서 빠르게 6-7번 깜빡이게 함
+        if (elapsedTime < blinkDuration) {
+            // 현재 시간에 따라 깜빡임 상태 결정 (짝수 간격은 투명, 홀수 간격은 원래대로)
+            const currentBlinkPhase = Math.floor(elapsedTime / blinkInterval);
+            
+            if (currentBlinkPhase !== blinkCount) {
+                blinkCount = currentBlinkPhase;
+                
+                // 짝수 번째는 흐릿하게, 홀수 번째는 원래대로
+                if (blinkCount % 2 === 0) {
+                    // 자동차의 모든 부분을 반투명하게
+                    car.traverse(child => {
+                        if (child.isMesh && child.material) {
+                            child.material.transparent = true;
+                            child.material.opacity = 0.3;
+                        }
+                    });
+                } else {
+                    // 자동차 원래 상태로 복원
+                    car.traverse(child => {
+                        if (child.isMesh && child.material) {
+                            // 창문은 원래 투명했으므로 그대로 유지
+                            if (child.material.color && 
+                                child.material.color.r === 0.53 && 
+                                child.material.color.g === 0.8 && 
+                                child.material.color.b === 1) {
+                                child.material.opacity = 0.7;
+                            } else {
+                                child.material.opacity = 1.0;
+                            }
+                        }
+                    });
+                }
+            }
+        } else {
+            // 깜빡임 종료, 원래 상태로 복원
+            car.traverse(child => {
+                if (child.isMesh && child.material) {
+                    // 창문은 원래 투명했으므로 그대로 유지
+                    if (child.material.color && 
+                        child.material.color.r === 0.53 && 
+                        child.material.color.g === 0.8 && 
+                        child.material.color.b === 1) {
+                        child.material.transparent = true;
+                        child.material.opacity = 0.7;
+                    } else {
+                        // 다른 부분은 불투명하게
+                        if (child.material.transparent && child.material.opacity < 1) {
+                            child.material.transparent = false;
+                            child.material.opacity = 1.0;
+                        }
+                    }
+                }
+            });
+            
+            carBlinking = false;
+        }
+    }
+    
+    // 카메라 위치 업데이트
+    const isMobile = window.innerWidth < 768;
+    if (isMobile) {
+        camera.position.z = car.position.z - 5;
+        camera.position.y = 2.5; // 모바일에서는 약간 더 높은 위치
+        camera.lookAt(car.position.x, 0, car.position.z + 10);
+    } else {
+        camera.position.z = car.position.z - 5;
+        camera.position.y = 2; // 데스크톱은 기존 높이
+        camera.lookAt(car.position.x, car.position.y, car.position.z + 10);
+    }
+
+// 속도 증가 아이템 충돌 체크
+speedBoostItems.forEach((item, index) => {
+    if (!item.collected && item.mesh) {
+        // 차량 위치와 아이템 위치 비교
+        const distanceZ = Math.abs(car.position.z - item.z);
+        const distanceX = Math.abs(car.position.x);
+        
+        // 충돌 판정 (차선 경계 근처 + 앞뒤 일정 거리 이내)
+        if (distanceX < 1.2 && distanceZ < 1.0) {
+            // 아이템 획득 처리
+            item.collected = true;
+            
+            // 아이템 비활성화 (재사용 가능하게)
+            if (item.mesh) {
+                item.mesh.position.y = -1000; // 화면 밖으로
+                if (item.mesh.userData) {
+                    item.mesh.userData.active = false;
+                }
+                
+                // 애니메이션 중지
+                if (item.mesh.userData && item.mesh.userData.animationId) {
+                    cancelAnimationFrame(item.mesh.userData.animationId);
+                    item.mesh.userData.animationId = null;
+                }
+            }
+            
+// 이미 부스트 중이면 시간만 재설정
+if (speedBoostActive) {
+    speedBoostStartTime = Date.now(); // 시간 재설정
+} else {
+    // 새 부스트 시작
+    speedBoostActive = true;
+    speed += speedBoostAmount; // 속도 증가
+    speedBoostStartTime = Date.now(); // 시작 시간 기록
+}
+
+// 효과음 재생
+playSound(correctChoiceSound);
+
+// 효과 표시 (텍스트 애니메이션 등)
+showSpeedBoostEffect();
+            
+            // 디버깅 로그
+            console.log(`아이템 획득! 위치: (${car.position.x.toFixed(2)}, ${car.position.z.toFixed(2)}), 아이템 위치: (0, ${item.z.toFixed(2)})`);
+        }
+    }
+});
+    
+    // 이정표 확인
+    checkSignposts();
+    
+// 속도계 업데이트
+document.getElementById('speedValue').textContent = Math.floor(speed);
+
+// 속도계 바늘 업데이트 - 15-45km/h 범위로 조정 및 애니메이션 추가
+const minSpeed = 15; // 속도계 최소값 10km/h
+const maxSpeed = 45; // 속도계 최대값 45km/h
+const speedRange = maxSpeed - minSpeed;
+
+// 실제 속도가 15km/h 미만이면 바늘이 최소 위치에, 45km/h 초과면 최대 위치에 고정
+let displaySpeed;
+if (speed < minSpeed) {
+    displaySpeed = minSpeed;
+} else if (speed > maxSpeed) {
+    displaySpeed = maxSpeed;
+} else {
+    displaySpeed = speed;
+}
+
+// 15-45km/h를 0-180도로 변환하여 목표 각도 설정
+targetNeedleAngle = ((displaySpeed - minSpeed) / speedRange) * 180;
+
+// 바늘을 목표 각도로 부드럽게 이동
+const needleAnimSpeed = 0.1; // 애니메이션 속도 (값이 클수록 빠름)
+currentNeedleAngle += (targetNeedleAngle - currentNeedleAngle) * needleAnimSpeed;
+
+// 바늘 위치 업데이트
+document.getElementById('speedNeedle').style.transform = `translateX(-50%) rotate(${currentNeedleAngle}deg)`;
+
+// 속도에 따른 색상 변화
+const speedPercent = (displaySpeed - minSpeed) / speedRange;
+let needleColor, valueColor;
+
+if (speedPercent < 0.3) {
+    needleColor = 'linear-gradient(to top, #00a2ff 0%, #00ffea 100%)';
+    valueColor = '#00a2ff';
+} else if (speedPercent < 0.7) {
+    needleColor = 'linear-gradient(to top, #00a2ff 0%, #ffcc00 100%)';
+    valueColor = '#ffcc00';
+} else {
+    needleColor = 'linear-gradient(to top, #ff4500 0%, #ff0000 100%)';
+    valueColor = '#ff4500';
+}
+
+document.getElementById('speedNeedle').style.background = needleColor;
+document.getElementById('speedValue').style.textShadow = `0 0 5px ${valueColor}`;
+}
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            
+            // 모바일 화면 최적화
+            if (window.innerWidth < 768) {
+                // 모바일에서는 FOV 증가
+                camera.fov = 90;
+                
+                // 속도계 위치 조정
+                document.getElementById('speedValue').style.fontSize = '32px';
+                document.getElementById('speedUnit').style.fontSize = '18px';
+                
+                // 터치 영역 유지 및 UI 조정
+                if (document.querySelector('div[style*="position: absolute"][style*="left: 0"]')) {
+                    document.querySelector('div[style*="position: absolute"][style*="left: 0"]').style.height = '100%';
+                    document.querySelector('div[style*="position: absolute"][style*="right: 0"]').style.height = '100%';
+                }
+            } else {
+                // 데스크톱 설정 복원
+                camera.fov = 75;
+                
+                // 속도계 위치 원래대로
+                document.getElementById('speedValue').style.fontSize = '40px';
+                document.getElementById('speedUnit').style.fontSize = '24px';
+            }
+            
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+function checkAndCreateSpeedBoostItem(startIdx) {
+    // 해당 그룹 내 모드 선택 확인 (현재 경맥 포함)
+    let modes = meridianModeChoices.slice(startIdx, startIdx + 3);
+    
+    // 그룹 내에 정격과 승격이 모두 있어야 함
+    let hasJeonggyeok = modes.includes('정격');
+    let hasSeunggyeok = modes.includes('승격');
+    
+    // 속도 증가 아이템 생성 조건: 
+    // 그룹 내 정격과 승격이 모두 존재
+    if (hasJeonggyeok && hasSeunggyeok) {
+        // 현재 경맥 인덱스를 사용하여 아이템 생성 (3, 6, 9번째 경맥 바로 다음)
+        createSpeedBoostItem(startIdx + 2);
+    }
+}
+
+function createSpeedBoostItem(meridianIndex) {
+    // 해당 경맥 위치 계산하는 코드는 그대로 유지
+    let itemZ = 0;
+    
+    // 해당 경맥의 마지막 이정표(사 단계) 위치 찾기 (현재 게임 순서 사용)
+    for (let i = 0; i < signposts.length; i++) {
+        if (signposts[i].meridian === currentMeridianOrder[Math.floor(meridianIndex)] && 
+            signposts[i].step === '사') {
+            itemZ = signposts[i].z;
+            break;
+        }
+    }
+    
+    // 다음 경맥의 첫 이정표(선택 단계) 위치 찾기 (현재 게임 순서 사용)
+    let nextZ = 0;
+    for (let i = 0; i < signposts.length; i++) {
+        if (signposts[i].meridian === currentMeridianOrder[Math.floor(meridianIndex) + 1] && 
+            signposts[i].step === '선택') {
+            nextZ = signposts[i].z;
+            break;
+        }
+    }
+    
+    // 두 지점의 중간 위치 계산
+    const midZ = (itemZ + nextZ) / 2;
+    
+    // 사용 가능한 (비활성화된) 아이템을 풀에서 찾기
+    let speedBoostDiamond = null;
+    for (let i = 0; i < boostItemPool.length; i++) {
+        if (!boostItemPool[i].userData.active) {
+            speedBoostDiamond = boostItemPool[i];
+            break;
+        }
+    }
+    
+    // 사용 가능한 아이템이 없으면, 처음 아이템을 재사용 (풀이 비어있지 않다면)
+    if (!speedBoostDiamond && boostItemPool.length > 0) {
+        speedBoostDiamond = boostItemPool[0];
+        console.log("풀에 사용 가능한 아이템이 없어서 첫 번째 아이템 재사용");
+    }
+    
+    // 그래도 아이템이 없으면, 새로 생성 (풀이 비어있거나 초기화되지 않은 경우)
+    if (!speedBoostDiamond) {
+        console.log("아이템 풀이 없음, 새 아이템 생성");
+        return;
+    }
+    
+    // 기존 애니메이션 취소
+    if (speedBoostDiamond.userData.animationId) {
+        cancelAnimationFrame(speedBoostDiamond.userData.animationId);
+        speedBoostDiamond.userData.animationId = null;
+    }
+    
+    // 선택한 아이템 활성화 및 위치 설정
+    speedBoostDiamond.position.set(0, 0.5, midZ);
+    speedBoostDiamond.rotation.y = 0;
+    speedBoostDiamond.userData.active = true;
+    
+    // 애니메이션 시작
+    const animateItem = function() {
+        if (!gameOver && speedBoostDiamond.userData.active) {
+            speedBoostDiamond.rotation.y += 0.03;
+            speedBoostDiamond.position.y = 0.5 + Math.sin(Date.now() * 0.003) * 0.2;
+            speedBoostDiamond.userData.animationId = requestAnimationFrame(animateItem);
+        }
+    };
+    speedBoostDiamond.userData.animationId = requestAnimationFrame(animateItem);
+    
+    // 아이템 정보 저장
+    speedBoostItems.push({
+        mesh: speedBoostDiamond,
+        z: midZ,
+        collected: false
+    });
+    
+    console.log(`속도 증가 아이템 배치: ${currentMeridianOrder[Math.floor(meridianIndex)]}과 ${currentMeridianOrder[Math.floor(meridianIndex) + 1]} 사이 (z=${midZ})`);
+    
+    return speedBoostDiamond;
+}
+
+function showSpeedBoostEffect() {
+    // 속도 증가 효과 텍스트 생성
+    const boostEffect = document.createElement('div');
+    boostEffect.textContent = '+5km/h';
+    boostEffect.style.cssText = `
+        position: absolute;
+        color: yellow;
+        font-size: 32px;
+        font-weight: bold;
+        z-index: 150;
+        text-shadow: 0 0 10px #FFFF00;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        opacity: 1;
+        transition: all 0.8s ease-out;
+    `;
+    
+    document.body.appendChild(boostEffect);
+    
+    // 애니메이션 효과
+    setTimeout(() => {
+        boostEffect.style.opacity = '0';
+        boostEffect.style.fontSize = '64px';
+        boostEffect.style.transform = 'translate(-50%, -100%)';
+        
+        // 애니메이션 종료 후 요소 제거
+        setTimeout(() => {
+            document.body.removeChild(boostEffect);
+        }, 1500);
+    }, 50);
+}
+
+function animate() {
+    animationFrameId = requestAnimationFrame(animate);
+    updateGame();
+    renderer.render(scene, camera);
+}
+
+        // 페이지 로드 시 초기화
+        window.addEventListener('DOMContentLoaded', init);
+
+    </script>
+</body>
+</html>
